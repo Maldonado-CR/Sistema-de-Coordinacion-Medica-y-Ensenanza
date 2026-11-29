@@ -37,7 +37,7 @@
                         <Label text="Matrícula / Usuario *" textFill="#334155">
                            <font><Font name="System Bold" size="12.0" /></font>
                         </Label>
-                        <TextField fx:id="txtUsuario" prefHeight="38.0" promptText="Ej. S24013286 o correo" />
+                        <TextField fx:id="txtUsuario" prefHeight="38.0" promptText="Ej. S24013286" />
                      </children>
                   </VBox>
                   <VBox spacing="5.0">
@@ -56,7 +56,7 @@
             <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleBotonIngresar" prefHeight="40.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Ingresar al Sistema" textFill="WHITE">
                <font><Font name="System Bold" size="14.0" /></font>
             </Button>
-            <Hyperlink fx:id="lnkOlvidePassword" text="¿Olvidaste tu contraseña?" textFill="#2563EB">
+            <Hyperlink fx:id="lnkOlvidePassword" onAction="#handleOlvideContrasena" text="¿Olvidaste tu contraseña?" textFill="#2563EB">
                <font><Font size="12.0" /></font>
             </Hyperlink>
          </children>
