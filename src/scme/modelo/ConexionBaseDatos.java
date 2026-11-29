@@ -20,7 +20,7 @@ import java.util.logging.Logger;
 public class ConexionBaseDatos {
     
     private static final Logger LOGGER = Logger.getLogger(ConexionBaseDatos.class.getName());
-    private static final String ARCHIVO_PROPERTIES = "configbd.properties";
+    private static final String ARCHIVO_PROPERTIES = "database.properties";
     
     private static String url;
     private static String usuario;
