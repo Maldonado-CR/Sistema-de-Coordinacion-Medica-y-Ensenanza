@@ -19,6 +19,7 @@ public class Estudiante {
     private String institucionProcedencia;
     private int idTipoEstudiante;
     private String tipoEstudiante;
+    private String correo;
 
     public Estudiante() {
     }
@@ -105,6 +106,14 @@ public class Estudiante {
 
     public void setTipoEstudiante(String tipoEstudiante) {
         this.tipoEstudiante = tipoEstudiante;
+    }
+
+    public String getCorreo() {
+        return correo;
+    }
+
+    public void setCorreo(String correo) {
+        this.correo = correo;
     }
     
     @Override

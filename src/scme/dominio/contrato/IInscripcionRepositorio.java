@@ -16,5 +16,5 @@ public interface IInscripcionRepositorio {
     
     OperacionResultado asignarCalificacion(int idInscripcion, Double calificacionFinal);
     
-    List<Inscripcion> obtenerInscripcionPorCurso(int idCurso);
+    List<Inscripcion> obtenerInscripcionesPorCurso(int idCurso);
 }
