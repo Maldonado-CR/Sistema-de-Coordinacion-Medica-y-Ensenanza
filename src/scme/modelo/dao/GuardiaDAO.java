@@ -36,6 +36,7 @@ public class GuardiaDAO implements IGuardiaRepositorio {
     private static final String TABLA_GUARDIAS = "guardias";
     private static final String ACCION_REGISTRAR_GUARDIA = "Registrar Guardias (CU14)";
     private static final String ACCION_MODIFICAR_GUARDIA = "Modificar Guardias (CU16)";
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
 
     @Override
     public List<Estudiante> obtenerEstudiantesConAreaVigente() {
@@ -76,7 +77,7 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                 + "WHERE idEstudiante = ? AND estatus = ? LIMIT 1";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idEstudiante);
             sentencia.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
             try (ResultSet resultado = sentencia.executeQuery()) {
@@ -250,7 +251,7 @@ public class GuardiaDAO implements IGuardiaRepositorio {
         String consulta = "INSERT INTO bitacora (accion, tablaAfectada, idRegistroAfectado, "
                 + "detalle, idUsuario) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, accion);
             sentencia.setString(indiceParametro++, TABLA_GUARDIAS);
             sentencia.setInt(indiceParametro++, idRegistro);

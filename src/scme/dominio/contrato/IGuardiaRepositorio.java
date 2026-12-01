@@ -16,17 +16,17 @@ public interface IGuardiaRepositorio {
     /**
      * Obtiene los estudiantes activos que cuentan con un área clínica vigente asignada.
      */
-    List<Estudiante> obtenerEstudiantesConAreaVigente();
+    public List<Estudiante> obtenerEstudiantesConAreaVigente();
 
     /**
      * Obtiene el identificador del área clínica vigente de un estudiante.
      */
-    int obtenerIdAreaVigenteEstudiante(int idEstudiante);
+    public int obtenerIdAreaVigenteEstudiante(int idEstudiante);
 
     /**
      * Verifica si un intervalo de fechas y horas se empalma con otra guardia del estudiante.
      */
-    boolean existeEmpalmeGuardia(int idEstudiante, String fechaInicio,
+    public boolean existeEmpalmeGuardia(int idEstudiante, String fechaInicio,
             String fechaFin, int idGuardiaExcluir);
 
     /**

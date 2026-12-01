@@ -32,6 +32,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
     private static final String ESTATUS_ASIGNACION_CONCLUIDA = "Concluida";
     private static final String TABLA_ASIGNACIONES_AREAS = "asignacionesAreas";
     private static final String ACCION_ASIGNAR_AREA = "Asignar Área Clínica (CU8)";
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
 
     @Override
     public List<Estudiante> obtenerEstudiantesActivos() {
@@ -45,7 +46,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
                 + "WHERE u.idEstatus = ? ORDER BY e.matricula ASC";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, ESTATUS_USUARIO_ACTIVO);
             try (ResultSet resultado = sentencia.executeQuery()) {
                 while (resultado.next()) {
@@ -76,7 +77,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
                 + "FROM areas WHERE estatus = ? ORDER BY nombreArea ASC";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, ESTATUS_AREA_ACTIVA);
             try (ResultSet resultado = sentencia.executeQuery()) {
                 while (resultado.next()) {
@@ -102,7 +103,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
                 + "WHERE idArea = ? AND estatus = ?";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idArea);
             sentencia.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
             try (ResultSet resultado = sentencia.executeQuery()) {
@@ -123,7 +124,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
                 + "WHERE idEstudiante = ? AND idArea = ? AND estatus = ?";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idEstudiante);
             sentencia.setInt(indiceParametro++, idArea);
             sentencia.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
@@ -153,7 +154,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
             conexion.setAutoCommit(false);
 
             try (PreparedStatement sentenciaConcluir = conexion.prepareStatement(consultaConcluir)) {
-                int indiceParametro = 1;
+                int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaConcluir.setString(indiceParametro++, ESTATUS_ASIGNACION_CONCLUIDA);
                 sentenciaConcluir.setString(indiceParametro++, asignacion.getFechaInicio());
                 sentenciaConcluir.setInt(indiceParametro++, asignacion.getIdEstudiante());
@@ -164,7 +165,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
             int idAsignacionGenerada;
             try (PreparedStatement sentenciaInsertar = conexion.prepareStatement(
                     consultaInsertar, Statement.RETURN_GENERATED_KEYS)) {
-                int indiceParametro = 1;
+                int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaInsertar.setString(indiceParametro++, asignacion.getFechaInicio());
                 sentenciaInsertar.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
                 sentenciaInsertar.setInt(indiceParametro++, asignacion.getIdEstudiante());
@@ -181,7 +182,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
             }
 
             try (PreparedStatement sentenciaBitacora = conexion.prepareStatement(consultaBitacora)) {
-                int indiceParametro = 1;
+                int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaBitacora.setString(indiceParametro++, ACCION_ASIGNAR_AREA);
                 sentenciaBitacora.setString(indiceParametro++, TABLA_ASIGNACIONES_AREAS);
                 sentenciaBitacora.setInt(indiceParametro++, idAsignacionGenerada);

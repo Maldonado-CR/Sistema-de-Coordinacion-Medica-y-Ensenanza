@@ -26,7 +26,8 @@ public class CursoDAO implements ICursoRepositorio {
     private static final int DIVISOR_CLAVE_CURSO = 100000;
     private static final String PREFIJO_CLAVE_CURSO = "CUR-";
     private static final String TABLA_CURSOS = "cursos";
-    private static final String ACCION_REGISTRAR_CURSO = "Registrar Curso (CU10)";
+    private static final String ACCION_REGISTRAR_CURSO = "Registrar Curso ";
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
 
     @Override
     public boolean existeCursoEnPeriodo(String nombreCurso, String periodo) {
@@ -34,7 +35,7 @@ public class CursoDAO implements ICursoRepositorio {
                 + "WHERE LOWER(nombreCurso) = LOWER(?) AND LOWER(periodo) = LOWER(?)";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, nombreCurso.trim());
             sentencia.setString(indiceParametro++, periodo.trim());
             try (ResultSet resultado = sentencia.executeQuery()) {
@@ -67,7 +68,7 @@ public class CursoDAO implements ICursoRepositorio {
             int idCursoGenerado;
             try (PreparedStatement sentenciaCurso = conexion.prepareStatement(
                     consultaCurso, Statement.RETURN_GENERATED_KEYS)) {
-                int indiceParametro = 1;
+                int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaCurso.setString(indiceParametro++, claveGenerada);
                 sentenciaCurso.setString(indiceParametro++, curso.getNombreCurso().trim());
                 sentenciaCurso.setString(indiceParametro++, curso.getPeriodo().trim());
@@ -85,7 +86,7 @@ public class CursoDAO implements ICursoRepositorio {
             }
 
             try (PreparedStatement sentenciaBitacora = conexion.prepareStatement(consultaBitacora)) {
-                int indiceParametro = 1;
+                int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaBitacora.setString(indiceParametro++, ACCION_REGISTRAR_CURSO);
                 sentenciaBitacora.setString(indiceParametro++, TABLA_CURSOS);
                 sentenciaBitacora.setInt(indiceParametro++, idCursoGenerado);

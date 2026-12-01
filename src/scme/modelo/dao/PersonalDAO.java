@@ -32,8 +32,10 @@ public class PersonalDAO implements IPersonalRepositorio{
     private static final String PREFIJO_EMPLEADO = "EMP-";
     private static final String PUESTO_POR_DEFECTO = "Personal de Enseñanza";
     private static final String TABLA_PERSONAL = "personal";
-    private static final String ACCION_REGISTRO = "Registrar Personal (CU2)";
-    private static final String ACCION_MODIFICACION = "Modificar Personal (CU3)";
+    private static final String ACCION_REGISTRO = "Registrar Personal";
+    private static final String ACCION_MODIFICACION = "Modificar Personal";
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
+
 
     @Override
     public List<Rol> obtenerRolesPersonal() {
@@ -41,7 +43,7 @@ public class PersonalDAO implements IPersonalRepositorio{
         String consulta = "SELECT idRol, rol FROM roles WHERE idRol <> ? ORDER BY rol ASC";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, ROL_ESTUDIANTE);
             try (ResultSet resultado = sentencia.executeQuery()) {
                 while (resultado.next()) {
@@ -85,7 +87,7 @@ public class PersonalDAO implements IPersonalRepositorio{
                 + "WHERE correo = ? AND idUsuario <> ?";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, correo);
             sentencia.setInt(indiceParametro++, idExcluir);
             try (ResultSet resultado = sentencia.executeQuery()) {
@@ -149,7 +151,7 @@ public class PersonalDAO implements IPersonalRepositorio{
                 + "IFNULL(u.apellidoMaterno, '')) LIKE ? LIMIT 1";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, patronBusqueda);
             sentencia.setString(indiceParametro++, patronBusqueda);
             try (ResultSet resultado = sentencia.executeQuery()) {
@@ -176,7 +178,7 @@ public class PersonalDAO implements IPersonalRepositorio{
             conexion.setAutoCommit(false);
 
             try (PreparedStatement sentenciaUsuario = conexion.prepareStatement(consultaUsuario)) {
-                int indiceParametro = 1;
+                int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaUsuario.setString(indiceParametro++, personal.getNombre());
                 sentenciaUsuario.setString(indiceParametro++, personal.getApellidoPaterno());
                 sentenciaUsuario.setString(indiceParametro++, personal.getApellidoMaterno());
@@ -189,7 +191,7 @@ public class PersonalDAO implements IPersonalRepositorio{
 
             if (personal.getPuesto() != null && !personal.getPuesto().trim().isEmpty()) {
                 try (PreparedStatement sentenciaPersonal = conexion.prepareStatement(consultaPersonal)) {
-                    int indiceParametro = 1;
+                    int indiceParametro = VALOR_INICIAL_PARAMETRO;
                     sentenciaPersonal.setString(indiceParametro++, personal.getPuesto());
                     sentenciaPersonal.setInt(indiceParametro++, personal.getIdPersonal());
                     sentenciaPersonal.executeUpdate();
@@ -216,7 +218,7 @@ public class PersonalDAO implements IPersonalRepositorio{
                 + "correo, password, idRol, idEstatus) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement sentencia = conexion.prepareStatement(
                 consulta, Statement.RETURN_GENERATED_KEYS)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, personal.getNombre());
             sentencia.setString(indiceParametro++, personal.getApellidoPaterno());
             sentencia.setString(indiceParametro++, personal.getApellidoMaterno());
@@ -242,7 +244,7 @@ public class PersonalDAO implements IPersonalRepositorio{
                 + "VALUES (?, ?, ?, ?, ?, CURDATE(), ?)";
         try (PreparedStatement sentencia = conexion.prepareStatement(
                 consulta, Statement.RETURN_GENERATED_KEYS)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, numeroEmpleado);
             sentencia.setString(indiceParametro++, puesto);
             sentencia.setString(indiceParametro++, personal.getEspecialidad());
@@ -286,7 +288,7 @@ public class PersonalDAO implements IPersonalRepositorio{
         String consulta = "INSERT INTO bitacora (accion, tablaAfectada, idRegistroAfectado, "
                 + "detalle, idUsuario) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, accion);
             sentencia.setString(indiceParametro++, TABLA_PERSONAL);
             sentencia.setInt(indiceParametro++, idRegistro);

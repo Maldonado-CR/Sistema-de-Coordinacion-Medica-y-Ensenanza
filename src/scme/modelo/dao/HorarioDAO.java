@@ -27,6 +27,7 @@ public class HorarioDAO implements IHorarioRepositorio {
 
     private static final String ESTATUS_HORARIO_ACTIVO = "Activo";
     private static final String FILTRO_TODOS = "Todos";
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
 
     @Override
     public List<Horario> obtenerHorariosPorEstudiante(int idEstudiante) {
@@ -41,7 +42,7 @@ public class HorarioDAO implements IHorarioRepositorio {
                 + "WHERE h.idEstudiante = ? AND h.estatus = ? ORDER BY h.idHorario ASC";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idEstudiante);
             sentencia.setString(indiceParametro++, ESTATUS_HORARIO_ACTIVO);
             try (ResultSet resultado = sentencia.executeQuery()) {
@@ -94,7 +95,7 @@ public class HorarioDAO implements IHorarioRepositorio {
 
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idEstudiante);
             if (aplicaFiltroEstado) {
                 sentencia.setString(indiceParametro++, filtroEstado.trim());
