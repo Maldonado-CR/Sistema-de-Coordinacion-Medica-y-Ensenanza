@@ -25,7 +25,8 @@ public class Constancia {
     public Constancia() {}
 
     public Constancia(int idConstancia, String nombreArchivo, String rutaArchivo, 
-            Timestamp fechaCarga, String estatusValidacion, String comentarios, Timestamp fechaRevision, int idInscripcion, Integer idUsuarioRevisor) {
+            Timestamp fechaCarga, String estatusValidacion, String comentarios, 
+            Timestamp fechaRevision, int idInscripcion, Integer idUsuarioRevisor) {
         this.idConstancia = idConstancia;
         this.nombreArchivo = nombreArchivo;
         this.rutaArchivo = rutaArchivo;

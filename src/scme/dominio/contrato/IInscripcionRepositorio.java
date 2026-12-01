@@ -1,0 +1,20 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
+ */
+package scme.dominio.contrato;
+
+import java.util.List;
+import scme.dominio.pojo.Inscripcion;
+import scme.dominio.pojo.OperacionResultado;
+
+/**
+ *
+ * @author Maria Jose
+ */
+public interface IInscripcionRepositorio {
+    
+    OperacionResultado asignarCalificacion(int idInscripcion, Double calificacionFinal);
+    
+    List<Inscripcion> obtenerInscripcionPorCurso(int idCurso);
+}
