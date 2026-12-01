@@ -1,0 +1,23 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Interface.java to edit this template
+ */
+package scme.dominio.contrato;
+
+import scme.dominio.pojo.Curso;
+
+/**
+ *
+ * @author cinth
+ */
+public interface ICursoRepositorio {
+    /**
+     * Verifica si ya existe un curso con el mismo nombre dentro de un periodo escolar.
+     */
+    public boolean existeCursoEnPeriodo(String nombreCurso, String periodo);
+
+    /**
+     * Inserta un nuevo curso académico o taller clínico en la base de datos.
+     */
+    public boolean registrarCurso(Curso curso, int idUsuarioEjecutor);
+}

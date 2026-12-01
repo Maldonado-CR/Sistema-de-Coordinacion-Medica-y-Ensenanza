@@ -1,0 +1,124 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package scme.modelo.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import scme.dominio.contrato.IHorarioRepositorio;
+import scme.dominio.pojo.Guardia;
+import scme.dominio.pojo.Horario;
+import scme.modelo.ConexionBaseDatos;
+
+/**
+ *
+ * @author cinth
+ */
+public class HorarioDAO implements IHorarioRepositorio {
+
+    private static final Logger LOGGER = Logger.getLogger(HorarioDAO.class.getName());
+
+    private static final String ESTATUS_HORARIO_ACTIVO = "Activo";
+    private static final String FILTRO_TODOS = "Todos";
+
+    @Override
+    public List<Horario> obtenerHorariosPorEstudiante(int idEstudiante) {
+        List<Horario> horarios = new ArrayList<Horario>();
+        String consulta = "SELECT h.idHorario, h.diaSemana, h.horaInicio, h.horaFin, h.estatus, "
+                + "h.idEstudiante, CONCAT(u.nombre, ' ', u.apellidoPaterno, ' ', "
+                + "IFNULL(u.apellidoMaterno, '')) AS nombreCompleto, h.idArea, a.nombreArea "
+                + "FROM horarios h "
+                + "INNER JOIN estudiantes e ON h.idEstudiante = e.idEstudiante "
+                + "INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
+                + "INNER JOIN areas a ON h.idArea = a.idArea "
+                + "WHERE h.idEstudiante = ? AND h.estatus = ? ORDER BY h.idHorario ASC";
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            int indiceParametro = 1;
+            sentencia.setInt(indiceParametro++, idEstudiante);
+            sentencia.setString(indiceParametro++, ESTATUS_HORARIO_ACTIVO);
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    Horario horario = new Horario();
+                    horario.setIdHorario(resultado.getInt("idHorario"));
+                    horario.setDiaSemana(resultado.getString("diaSemana"));
+                    horario.setHoraInicio(resultado.getString("horaInicio"));
+                    horario.setHoraFin(resultado.getString("horaFin"));
+                    horario.setEstatus(resultado.getString("estatus"));
+                    horario.setIdEstudiante(resultado.getInt("idEstudiante"));
+                    horario.setNombreEstudiante(resultado.getString("nombreCompleto").trim());
+                    horario.setIdArea(resultado.getInt("idArea"));
+                    horario.setNombreArea(resultado.getString("nombreArea"));
+                    horarios.add(horario);
+                }
+            }
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al consultar horarios regulares del estudiante.", excepcion);
+            throw new RuntimeException("Error de conexión con la base de datos.", excepcion);
+        }
+        return horarios;
+    }
+
+    @Override
+    public List<Guardia> obtenerGuardiasPorEstudiante(int idEstudiante, String filtroEstado) {
+        List<Guardia> guardias = new ArrayList<Guardia>();
+        boolean aplicaFiltroEstado = (filtroEstado != null
+                && !filtroEstado.trim().isEmpty()
+                && !FILTRO_TODOS.equalsIgnoreCase(filtroEstado.trim()));
+        String consulta = aplicaFiltroEstado
+                ? "SELECT g.idGuardia, g.nombreGuardia, g.fechaInicio, g.fechaFin, "
+                + "g.horasProgramadas, g.estatus, g.idEstudiante, "
+                + "CONCAT(u.nombre, ' ', u.apellidoPaterno, ' ', "
+                + "IFNULL(u.apellidoMaterno, '')) AS nombreCompleto, g.idArea, a.nombreArea "
+                + "FROM guardias g "
+                + "INNER JOIN estudiantes e ON g.idEstudiante = e.idEstudiante "
+                + "INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
+                + "INNER JOIN areas a ON g.idArea = a.idArea "
+                + "WHERE g.idEstudiante = ? AND g.estatus = ? ORDER BY g.fechaInicio DESC"
+                : "SELECT g.idGuardia, g.nombreGuardia, g.fechaInicio, g.fechaFin, "
+                + "g.horasProgramadas, g.estatus, g.idEstudiante, "
+                + "CONCAT(u.nombre, ' ', u.apellidoPaterno, ' ', "
+                + "IFNULL(u.apellidoMaterno, '')) AS nombreCompleto, g.idArea, a.nombreArea "
+                + "FROM guardias g "
+                + "INNER JOIN estudiantes e ON g.idEstudiante = e.idEstudiante "
+                + "INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
+                + "INNER JOIN areas a ON g.idArea = a.idArea "
+                + "WHERE g.idEstudiante = ? ORDER BY g.fechaInicio DESC";
+
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            int indiceParametro = 1;
+            sentencia.setInt(indiceParametro++, idEstudiante);
+            if (aplicaFiltroEstado) {
+                sentencia.setString(indiceParametro++, filtroEstado.trim());
+            }
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    Guardia guardia = new Guardia();
+                    guardia.setIdGuardia(resultado.getInt("idGuardia"));
+                    guardia.setNombreGuardia(resultado.getString("nombreGuardia"));
+                    guardia.setFechaInicio(resultado.getString("fechaInicio"));
+                    guardia.setFechaFin(resultado.getString("fechaFin"));
+                    guardia.setHorasProgramadas(resultado.getInt("horasProgramadas"));
+                    guardia.setEstatus(resultado.getString("estatus"));
+                    guardia.setIdEstudiante(resultado.getInt("idEstudiante"));
+                    guardia.setNombreEstudiante(resultado.getString("nombreCompleto").trim());
+                    guardia.setIdArea(resultado.getInt("idArea"));
+                    guardia.setNombreArea(resultado.getString("nombreArea"));
+                    guardias.add(guardia);
+                }
+            }
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al consultar guardias programadas del estudiante.", excepcion);
+            throw new RuntimeException("Error de conexión con la base de datos.", excepcion);
+        }
+        return guardias;
+    }
+}

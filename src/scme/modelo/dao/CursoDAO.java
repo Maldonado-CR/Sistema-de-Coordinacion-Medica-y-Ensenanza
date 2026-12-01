@@ -1,0 +1,130 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package scme.modelo.dao;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import scme.dominio.contrato.ICursoRepositorio;
+import scme.dominio.pojo.Curso;
+import scme.modelo.ConexionBaseDatos;
+
+/**
+ *
+ * @author cinth
+ */
+public class CursoDAO implements ICursoRepositorio {
+
+    private static final Logger LOGGER = Logger.getLogger(CursoDAO.class.getName());
+
+    private static final int DIVISOR_CLAVE_CURSO = 100000;
+    private static final String PREFIJO_CLAVE_CURSO = "CUR-";
+    private static final String TABLA_CURSOS = "cursos";
+    private static final String ACCION_REGISTRAR_CURSO = "Registrar Curso (CU10)";
+
+    @Override
+    public boolean existeCursoEnPeriodo(String nombreCurso, String periodo) {
+        String consulta = "SELECT COUNT(idCurso) AS total FROM cursos "
+                + "WHERE LOWER(nombreCurso) = LOWER(?) AND LOWER(periodo) = LOWER(?)";
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            int indiceParametro = 1;
+            sentencia.setString(indiceParametro++, nombreCurso.trim());
+            sentencia.setString(indiceParametro++, periodo.trim());
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                if (resultado.next()) {
+                    return resultado.getInt("total") > 0;
+                }
+            }
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al verificar duplicidad de curso en periodo.", excepcion);
+            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+        }
+        return false;
+    }
+
+    @Override
+    public boolean registrarCurso(Curso curso, int idUsuarioEjecutor) {
+        Connection conexion = null;
+        String consultaCurso = "INSERT INTO cursos (claveCurso, nombreCurso, periodo, "
+                + "cupoMaximo, estatus) VALUES (?, ?, ?, ?, ?)";
+        String consultaBitacora = "INSERT INTO bitacora (accion, tablaAfectada, "
+                + "idRegistroAfectado, detalle, idUsuario) VALUES (?, ?, ?, ?, ?)";
+        try {
+            conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+            conexion.setAutoCommit(false);
+
+            String claveGenerada = (curso.getClaveCurso() != null && !curso.getClaveCurso().trim().isEmpty())
+                    ? curso.getClaveCurso().trim()
+                    : PREFIJO_CLAVE_CURSO + (System.currentTimeMillis() % DIVISOR_CLAVE_CURSO);
+
+            int idCursoGenerado;
+            try (PreparedStatement sentenciaCurso = conexion.prepareStatement(
+                    consultaCurso, Statement.RETURN_GENERATED_KEYS)) {
+                int indiceParametro = 1;
+                sentenciaCurso.setString(indiceParametro++, claveGenerada);
+                sentenciaCurso.setString(indiceParametro++, curso.getNombreCurso().trim());
+                sentenciaCurso.setString(indiceParametro++, curso.getPeriodo().trim());
+                sentenciaCurso.setInt(indiceParametro++, curso.getCupoMaximo());
+                sentenciaCurso.setString(indiceParametro++, curso.getEstatus());
+                sentenciaCurso.executeUpdate();
+
+                try (ResultSet llavesGeneradas = sentenciaCurso.getGeneratedKeys()) {
+                    if (llavesGeneradas.next()) {
+                        idCursoGenerado = llavesGeneradas.getInt(1);
+                    } else {
+                        throw new SQLException("No se generó el identificador del curso.");
+                    }
+                }
+            }
+
+            try (PreparedStatement sentenciaBitacora = conexion.prepareStatement(consultaBitacora)) {
+                int indiceParametro = 1;
+                sentenciaBitacora.setString(indiceParametro++, ACCION_REGISTRAR_CURSO);
+                sentenciaBitacora.setString(indiceParametro++, TABLA_CURSOS);
+                sentenciaBitacora.setInt(indiceParametro++, idCursoGenerado);
+                sentenciaBitacora.setString(indiceParametro++,
+                        "Registro de curso: " + curso.getNombreCurso());
+                sentenciaBitacora.setInt(indiceParametro++, idUsuarioEjecutor);
+                sentenciaBitacora.executeUpdate();
+            }
+
+            conexion.commit();
+            LOGGER.log(Level.INFO, "Curso registrado exitosamente con ID: {0}", idCursoGenerado);
+            return true;
+        } catch (SQLException excepcion) {
+            revertirTransaccion(conexion);
+            LOGGER.log(Level.SEVERE, "Error al registrar el curso en base de datos.", excepcion);
+            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+        } finally {
+            cerrarConexionSilenciosamente(conexion);
+        }
+    }
+
+    private void revertirTransaccion(Connection conexion) {
+        if (conexion != null) {
+            try {
+                conexion.rollback();
+            } catch (SQLException excepcionRollback) {
+                LOGGER.log(Level.SEVERE, "Error al revertir la transacción.", excepcionRollback);
+            }
+        }
+    }
+
+    private void cerrarConexionSilenciosamente(Connection conexion) {
+        if (conexion != null) {
+            try {
+                conexion.setAutoCommit(true);
+                conexion.close();
+            } catch (SQLException excepcionCierre) {
+                LOGGER.log(Level.WARNING, "No se pudo cerrar la conexión correctamente.", excepcionCierre);
+            }
+        }
+    }
+}
