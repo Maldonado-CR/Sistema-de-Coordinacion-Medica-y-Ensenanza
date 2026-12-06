@@ -13,7 +13,8 @@ import scme.dominio.pojo.Estudiante;
  *
  * @author cinth
  */
-public interface IAsignacionRepositorio {
+public interface IAsignacionAreaRepositorio {
+
     /**
      * Obtiene los estudiantes con estatus activo disponibles para rotación.
      */
@@ -30,12 +31,12 @@ public interface IAsignacionRepositorio {
     public int contarEstudiantesEnArea(int idArea);
 
     /**
-     * Verifica si un estudiante ya posee una asignación vigente en la misma área.
+     * Verifica si un estudiante ya eligió un área clínica en el periodo semestral indicado.
      */
-    public boolean tieneAsignacionVigenteEnArea(int idEstudiante, int idArea);
+    public boolean tieneAsignacionEnPeriodo(int idEstudiante, String periodo);
 
     /**
-     * Registra la nueva asignación clínica concluyendo la anterior si existe.
+     * Registra la nueva asignación clínica del periodo concluyendo la del semestre anterior.
      */
     public boolean asignarAreaEstudiante(AsignacionArea asignacion, int idUsuarioEjecutor);
 }

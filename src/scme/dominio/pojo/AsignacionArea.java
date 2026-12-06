@@ -11,6 +11,7 @@ package scme.dominio.pojo;
 public class AsignacionArea {
     
     private int idAsignacionArea;
+    private String periodo;
     private String fechaInicio;
     private String fechaFin;
     private String estatus;
@@ -22,8 +23,9 @@ public class AsignacionArea {
     public AsignacionArea() {
     }
 
-    public AsignacionArea(int idAsignacionArea, String fechaInicio, String fechaFin, String estatus, int idEstudiante, String nombreEstudiante, int idArea, String nombreArea) {
+    public AsignacionArea(int idAsignacionArea, String periodo, String fechaInicio, String fechaFin, String estatus, int idEstudiante, String nombreEstudiante, int idArea, String nombreArea) {
         this.idAsignacionArea = idAsignacionArea;
+        this.periodo = periodo;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.estatus = estatus;
@@ -39,6 +41,14 @@ public class AsignacionArea {
 
     public void setIdAsignacionArea(int idAsignacionArea) {
         this.idAsignacionArea = idAsignacionArea;
+    }
+
+    public String getPeriodo() {
+        return periodo;
+    }
+
+    public void setPeriodo(String periodo) {
+        this.periodo = periodo;
     }
 
     public String getFechaInicio() {
@@ -95,7 +105,6 @@ public class AsignacionArea {
 
     public void setNombreArea(String nombreArea) {
         this.nombreArea = nombreArea;
-    }
-    
-    
+    } 
+
 }

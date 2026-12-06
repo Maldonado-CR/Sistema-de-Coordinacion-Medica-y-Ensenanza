@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -27,8 +28,14 @@ public class PersonalDAO implements IPersonalRepositorio{
     private static final Logger LOGGER = Logger.getLogger(PersonalDAO.class.getName());
 
     private static final int ROL_ESTUDIANTE = 1;
+    private static final int ROL_TUTOR = 4;
     private static final int ESTATUS_ACTIVO = 1;
+    private static final int COLUMNA_LLAVE_GENERADA = 1;
+    private static final int ID_INVALIDO = 0;
+    private static final int CONTEO_VACIO = 0;
     private static final int SIN_EXCLUSION = 0;
+    private static final int SIN_CUPO_TUTORADOS = 0;
+    private static final int MAX_CUPO_TUTORADOS = 20;
     private static final String PREFIJO_EMPLEADO = "EMP-";
     private static final String PUESTO_POR_DEFECTO = "Personal de Enseñanza";
     private static final String TABLA_PERSONAL = "personal";
@@ -82,24 +89,24 @@ public class PersonalDAO implements IPersonalRepositorio{
 
     @Override
     public boolean existeCorreo(String correo, int idUsuarioExcluir) {
+        boolean correoDuplicado = false;
         int idExcluir = (idUsuarioExcluir > SIN_EXCLUSION) ? idUsuarioExcluir : SIN_EXCLUSION;
         String consulta = "SELECT COUNT(idUsuario) AS total FROM usuarios "
                 + "WHERE correo = ? AND idUsuario <> ?";
-        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
-             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos(); PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, correo);
             sentencia.setInt(indiceParametro++, idExcluir);
             try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-                    return resultado.getInt("total") > 0;
+                    correoDuplicado = resultado.getInt("total") > CONTEO_VACIO;
                 }
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al validar duplicidad de correo electrónico.", excepcion);
             throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
         }
-        return false;
+        return correoDuplicado;
     }
 
     @Override
@@ -139,14 +146,15 @@ public class PersonalDAO implements IPersonalRepositorio{
     public Personal buscarPersonalPorCriterio(String criterio) {
         Personal personal = null;
         String patronBusqueda = "%" + criterio.trim() + "%";
-        String consulta = "SELECT p.idPersonal, p.noPersonal, p.puesto, p.especialidad, "
-                + "p.cupoTutorados, p.disponible, p.fechaContratacion, u.idUsuario, u.nombre, "
-                + "u.apellidoPaterno, u.apellidoMaterno, u.correo, u.idRol, r.rol, "
-                + "u.idEstatus, e.estatus "
+        String consulta = "SELECT p.idPersonal, p.noPersonal, p.puesto, p.idArea, "
+                + "a.nombreArea, p.cupoTutorados, p.disponible, p.fechaContratacion, "
+                + "u.idUsuario, u.nombre, u.apellidoPaterno, u.apellidoMaterno, "
+                + "u.correo, u.idRol, r.rol, u.idEstatus, e.estatus "
                 + "FROM personal p "
                 + "INNER JOIN usuarios u ON p.idUsuario = u.idUsuario "
                 + "INNER JOIN roles r ON u.idRol = r.idRol "
                 + "INNER JOIN estatusUsuario e ON u.idEstatus = e.idEstatus "
+                + "LEFT JOIN areas a ON p.idArea = a.idArea "
                 + "WHERE u.correo LIKE ? OR CONCAT(u.nombre, ' ', u.apellidoPaterno, ' ', "
                 + "IFNULL(u.apellidoMaterno, '')) LIKE ? LIMIT 1";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
@@ -172,7 +180,8 @@ public class PersonalDAO implements IPersonalRepositorio{
         String consultaUsuario = "UPDATE usuarios SET nombre = ?, apellidoPaterno = ?, "
                 + "apellidoMaterno = ?, correo = ?, idRol = ?, idEstatus = ? "
                 + "WHERE idUsuario = ?";
-        String consultaPersonal = "UPDATE personal SET puesto = ? WHERE idPersonal = ?";
+        String consultaPersonal = "UPDATE personal SET idArea = ?, cupoTutorados = ? "
+                + "WHERE idPersonal = ?";
         try {
             conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
             conexion.setAutoCommit(false);
@@ -189,13 +198,17 @@ public class PersonalDAO implements IPersonalRepositorio{
                 sentenciaUsuario.executeUpdate();
             }
 
-            if (personal.getPuesto() != null && !personal.getPuesto().trim().isEmpty()) {
-                try (PreparedStatement sentenciaPersonal = conexion.prepareStatement(consultaPersonal)) {
-                    int indiceParametro = VALOR_INICIAL_PARAMETRO;
-                    sentenciaPersonal.setString(indiceParametro++, personal.getPuesto());
-                    sentenciaPersonal.setInt(indiceParametro++, personal.getIdPersonal());
-                    sentenciaPersonal.executeUpdate();
+            int cupoAplicado = resolverCupoTutorados(personal);
+            try (PreparedStatement sentenciaPersonal = conexion.prepareStatement(consultaPersonal)) {
+                int indiceParametro = VALOR_INICIAL_PARAMETRO;
+                if (personal.getIdArea() != null && personal.getIdArea().intValue() > ID_INVALIDO) {
+                    sentenciaPersonal.setInt(indiceParametro++, personal.getIdArea().intValue());
+                } else {
+                    sentenciaPersonal.setNull(indiceParametro++, Types.INTEGER);
                 }
+                sentenciaPersonal.setInt(indiceParametro++, cupoAplicado);
+                sentenciaPersonal.setInt(indiceParametro++, personal.getIdPersonal());
+                sentenciaPersonal.executeUpdate();
             }
 
             registrarBitacora(conexion, ACCION_MODIFICACION, personal.getIdPersonal(),
@@ -213,7 +226,21 @@ public class PersonalDAO implements IPersonalRepositorio{
         }
     }
 
+    private int resolverCupoTutorados(Personal personal) {
+        int cupoAplicado = SIN_CUPO_TUTORADOS;
+        if (personal.getIdRol() == ROL_TUTOR) {
+            int cupoSolicitado = personal.getCupoTutorados();
+            if (cupoSolicitado > SIN_CUPO_TUTORADOS && cupoSolicitado <= MAX_CUPO_TUTORADOS) {
+                cupoAplicado = cupoSolicitado;
+            } else {
+                cupoAplicado = MAX_CUPO_TUTORADOS;
+            }
+        }
+        return cupoAplicado;
+    }
+
     private int insertarUsuario(Connection conexion, Personal personal) throws SQLException {
+        int idUsuarioGenerado = ID_INVALIDO;
         String consulta = "INSERT INTO usuarios (nombre, apellidoPaterno, apellidoMaterno, "
                 + "correo, password, idRol, idEstatus) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement sentencia = conexion.prepareStatement(
@@ -230,36 +257,46 @@ public class PersonalDAO implements IPersonalRepositorio{
 
             try (ResultSet llavesGeneradas = sentencia.getGeneratedKeys()) {
                 if (llavesGeneradas.next()) {
-                    return llavesGeneradas.getInt(1);
+                    idUsuarioGenerado = llavesGeneradas.getInt(COLUMNA_LLAVE_GENERADA);
+                } else {
+                    throw new SQLException("No se generó el identificador del usuario.");
                 }
-                throw new SQLException("No se generó el identificador del usuario.");
             }
         }
+        return idUsuarioGenerado;
     }
 
     private int insertarPerfilPersonal(Connection conexion, Personal personal,
             String numeroEmpleado, String puesto, int idUsuario) throws SQLException {
-        String consulta = "INSERT INTO personal (noPersonal, puesto, especialidad, cupoTutorados, "
+        int idPersonalGenerado = ID_INVALIDO;
+        String consulta = "INSERT INTO personal (noPersonal, puesto, idArea, cupoTutorados, "
                 + "disponible, fechaContratacion, idUsuario) "
                 + "VALUES (?, ?, ?, ?, ?, CURDATE(), ?)";
+        int cupoAplicado = resolverCupoTutorados(personal);
         try (PreparedStatement sentencia = conexion.prepareStatement(
                 consulta, Statement.RETURN_GENERATED_KEYS)) {
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, numeroEmpleado);
             sentencia.setString(indiceParametro++, puesto);
-            sentencia.setString(indiceParametro++, personal.getEspecialidad());
-            sentencia.setInt(indiceParametro++, personal.getCupoTutorados());
+            if (personal.getIdArea() != null && personal.getIdArea().intValue() > ID_INVALIDO) {
+                sentencia.setInt(indiceParametro++, personal.getIdArea().intValue());
+            } else {
+                sentencia.setNull(indiceParametro++, Types.INTEGER);
+            }
+            sentencia.setInt(indiceParametro++, cupoAplicado);
             sentencia.setBoolean(indiceParametro++, true);
             sentencia.setInt(indiceParametro++, idUsuario);
             sentencia.executeUpdate();
 
             try (ResultSet llavesGeneradas = sentencia.getGeneratedKeys()) {
                 if (llavesGeneradas.next()) {
-                    return llavesGeneradas.getInt(1);
+                    idPersonalGenerado = llavesGeneradas.getInt(COLUMNA_LLAVE_GENERADA);
+                } else {
+                    throw new SQLException("No se generó el identificador del personal.");
                 }
-                throw new SQLException("No se generó el identificador del personal.");
             }
         }
+        return idPersonalGenerado;
     }
 
     private Personal mapearPersonal(ResultSet resultado) throws SQLException {
@@ -267,7 +304,9 @@ public class PersonalDAO implements IPersonalRepositorio{
         personal.setIdPersonal(resultado.getInt("idPersonal"));
         personal.setNoPersonal(resultado.getString("noPersonal"));
         personal.setPuesto(resultado.getString("puesto"));
-        personal.setEspecialidad(resultado.getString("especialidad"));
+        int idArea = resultado.getInt("idArea");
+        personal.setIdArea(resultado.wasNull() ? null : Integer.valueOf(idArea));
+        personal.setNombreArea(resultado.getString("nombreArea"));
         personal.setCupoTutorados(resultado.getInt("cupoTutorados"));
         personal.setEsDisponible(resultado.getBoolean("disponible"));
         personal.setFechaContratacion(resultado.getString("fechaContratacion"));

@@ -9,8 +9,8 @@ package scme.dominio.pojo;
  * @author cinth
  */
 public class Personal {
-    private int idPersonal;
-    private int idUsuario;
+    private Integer idPersonal;
+    private Integer idUsuario;
     private String noPersonal;
     private String nombre;
     private String apellidoPaterno;
@@ -18,19 +18,20 @@ public class Personal {
     private String correo;
     private String password;
     private String puesto;
-    private String especialidad;
+    private Integer idArea;
+    private String nombreArea;
     private int cupoTutorados;
     private boolean esDisponible;
     private String fechaContratacion;
-    private int idRol;
+    private Integer idRol;
     private String rol;
-    private int idEstatus;
+    private Integer idEstatus;
     private String estatus;
 
     public Personal() {
     }
 
-    public Personal(int idPersonal, int idUsuario, String noPersonal, String nombre, String apellidoPaterno, String apellidoMaterno, String correo, String password, String puesto, String especialidad, int cupoTutorados, boolean esDisponible, String fechaContratacion, int idRol, String rol, int idEstatus, String estatus) {
+    public Personal(Integer idPersonal, Integer idUsuario, String noPersonal, String nombre, String apellidoPaterno, String apellidoMaterno, String correo, String password, String puesto, Integer idArea, String nombreArea, int cupoTutorados, boolean esDisponible, String fechaContratacion, Integer idRol, String rol, Integer idEstatus, String estatus) {
         this.idPersonal = idPersonal;
         this.idUsuario = idUsuario;
         this.noPersonal = noPersonal;
@@ -40,7 +41,8 @@ public class Personal {
         this.correo = correo;
         this.password = password;
         this.puesto = puesto;
-        this.especialidad = especialidad;
+        this.idArea = idArea;
+        this.nombreArea = nombreArea;
         this.cupoTutorados = cupoTutorados;
         this.esDisponible = esDisponible;
         this.fechaContratacion = fechaContratacion;
@@ -50,19 +52,19 @@ public class Personal {
         this.estatus = estatus;
     }
 
-    public int getIdPersonal() {
+    public Integer getIdPersonal() {
         return idPersonal;
     }
 
-    public void setIdPersonal(int idPersonal) {
+    public void setIdPersonal(Integer idPersonal) {
         this.idPersonal = idPersonal;
     }
 
-    public int getIdUsuario() {
+    public Integer getIdUsuario() {
         return idUsuario;
     }
 
-    public void setIdUsuario(int idUsuario) {
+    public void setIdUsuario(Integer idUsuario) {
         this.idUsuario = idUsuario;
     }
 
@@ -122,12 +124,20 @@ public class Personal {
         this.puesto = puesto;
     }
 
-    public String getEspecialidad() {
-        return especialidad;
+    public Integer getIdArea() {
+        return idArea;
     }
 
-    public void setEspecialidad(String especialidad) {
-        this.especialidad = especialidad;
+    public void setIdArea(Integer idArea) {
+        this.idArea = idArea;
+    }
+
+    public String getNombreArea() {
+        return nombreArea;
+    }
+
+    public void setNombreArea(String nombreArea) {
+        this.nombreArea = nombreArea;
     }
 
     public int getCupoTutorados() {
@@ -154,11 +164,11 @@ public class Personal {
         this.fechaContratacion = fechaContratacion;
     }
 
-    public int getIdRol() {
+    public Integer getIdRol() {
         return idRol;
     }
 
-    public void setIdRol(int idRol) {
+    public void setIdRol(Integer idRol) {
         this.idRol = idRol;
     }
 
@@ -170,11 +180,11 @@ public class Personal {
         this.rol = rol;
     }
 
-    public int getIdEstatus() {
+    public Integer getIdEstatus() {
         return idEstatus;
     }
 
-    public void setIdEstatus(int idEstatus) {
+    public void setIdEstatus(Integer idEstatus) {
         this.idEstatus = idEstatus;
     }
 
@@ -190,4 +200,5 @@ public class Personal {
         String materno = (apellidoMaterno != null) ? " " + apellidoMaterno : "";
         return nombre + " " + apellidoPaterno + materno;
     }
+
 }

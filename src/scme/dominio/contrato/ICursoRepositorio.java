@@ -15,6 +15,11 @@ public interface ICursoRepositorio {
      * Verifica si ya existe un curso con el mismo nombre dentro de un periodo escolar.
      */
     public boolean existeCursoEnPeriodo(String nombreCurso, String periodo);
+    
+    /**
+     * Cuenta el total de cursos registrados dentro de un periodo escolar semestral.
+     */
+    public int contarCursosPorPeriodo(String periodo);
 
     /**
      * Inserta un nuevo curso académico o taller clínico en la base de datos.

@@ -20,11 +20,13 @@ public class Estudiante {
     private int idTipoEstudiante;
     private String tipoEstudiante;
     private String correo;
+    private int idArea;
+    private String nombreArea;
 
     public Estudiante() {
     }
 
-    public Estudiante(int idEstudiante, int idUsuario, String matricula, String nombre, String apellidoPaterno, String apellidoMaterno, String institucionProcedencia, int idTipoEstudiante, String tipoEstudiante) {
+    public Estudiante(int idEstudiante, int idUsuario, String matricula, String nombre, String apellidoPaterno, String apellidoMaterno, String institucionProcedencia, int idTipoEstudiante, String tipoEstudiante, String correo, int idArea, String nombreArea) {
         this.idEstudiante = idEstudiante;
         this.idUsuario = idUsuario;
         this.matricula = matricula;
@@ -34,6 +36,9 @@ public class Estudiante {
         this.institucionProcedencia = institucionProcedencia;
         this.idTipoEstudiante = idTipoEstudiante;
         this.tipoEstudiante = tipoEstudiante;
+        this.correo = correo;
+        this.idArea = idArea;
+        this.nombreArea = nombreArea;
     }
 
     public int getIdEstudiante() {
@@ -114,6 +119,22 @@ public class Estudiante {
 
     public void setCorreo(String correo) {
         this.correo = correo;
+    }
+
+    public int getIdArea() {
+        return idArea;
+    }
+
+    public void setIdArea(int idArea) {
+        this.idArea = idArea;
+    }
+
+    public String getNombreArea() {
+        return nombreArea;
+    }
+
+    public void setNombreArea(String nombreArea) {
+        this.nombreArea = nombreArea;
     }
     
     @Override

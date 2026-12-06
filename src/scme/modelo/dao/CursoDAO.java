@@ -51,10 +51,30 @@ public class CursoDAO implements ICursoRepositorio {
     }
 
     @Override
+    public int contarCursosPorPeriodo(String periodo) {
+        String consulta = "SELECT COUNT(idCurso) AS total FROM cursos "
+                + "WHERE LOWER(periodo) = LOWER(?)";
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
+            sentencia.setString(indiceParametro++, periodo.trim());
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                if (resultado.next()) {
+                    return resultado.getInt("total");
+                }
+            }
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al contar cursos registrados en el periodo.", excepcion);
+            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+        }
+        return 0;
+    }
+
+    @Override
     public boolean registrarCurso(Curso curso, int idUsuarioEjecutor) {
         Connection conexion = null;
-        String consultaCurso = "INSERT INTO cursos (claveCurso, nombreCurso, periodo, "
-                + "cupoMaximo, estatus) VALUES (?, ?, ?, ?, ?)";
+        String consultaCurso = "INSERT INTO cursos (claveCurso, nombreCurso, horario, periodo, "
+                + "cupoMaximo, estatus) VALUES (?, ?, ?, ?, ?, ?)";
         String consultaBitacora = "INSERT INTO bitacora (accion, tablaAfectada, "
                 + "idRegistroAfectado, detalle, idUsuario) VALUES (?, ?, ?, ?, ?)";
         try {
@@ -71,6 +91,7 @@ public class CursoDAO implements ICursoRepositorio {
                 int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaCurso.setString(indiceParametro++, claveGenerada);
                 sentenciaCurso.setString(indiceParametro++, curso.getNombreCurso().trim());
+                sentenciaCurso.setString(indiceParametro++, curso.getHorario());
                 sentenciaCurso.setString(indiceParametro++, curso.getPeriodo().trim());
                 sentenciaCurso.setInt(indiceParametro++, curso.getCupoMaximo());
                 sentenciaCurso.setString(indiceParametro++, curso.getEstatus());

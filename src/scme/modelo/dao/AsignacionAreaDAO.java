@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import scme.dominio.contrato.IAsignacionRepositorio;
+import scme.dominio.contrato.IAsignacionAreaRepositorio;
 import scme.dominio.pojo.Area;
 import scme.dominio.pojo.AsignacionArea;
 import scme.dominio.pojo.Estudiante;
@@ -23,7 +23,7 @@ import scme.modelo.ConexionBaseDatos;
  *
  * @author cinth
  */
-public class AsignacionAreaDAO implements IAsignacionRepositorio{
+public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
     private static final Logger LOGGER = Logger.getLogger(AsignacionAreaDAO.class.getName());
 
     private static final int ESTATUS_USUARIO_ACTIVO = 1;
@@ -119,14 +119,14 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
     }
 
     @Override
-    public boolean tieneAsignacionVigenteEnArea(int idEstudiante, int idArea) {
+    public boolean tieneAsignacionEnPeriodo(int idEstudiante, String periodo) {
         String consulta = "SELECT COUNT(idAsignacionArea) AS total FROM asignacionesAreas "
-                + "WHERE idEstudiante = ? AND idArea = ? AND estatus = ?";
+                + "WHERE idEstudiante = ? AND LOWER(periodo) = LOWER(?) AND estatus = ?";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idEstudiante);
-            sentencia.setInt(indiceParametro++, idArea);
+            sentencia.setString(indiceParametro++, periodo.trim());
             sentencia.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
             try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
@@ -134,7 +134,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
                 }
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, "Error al verificar asignación vigente del estudiante.", excepcion);
+            LOGGER.log(Level.SEVERE, "Error al verificar asignación del estudiante en el periodo.", excepcion);
             throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
         }
         return false;
@@ -145,8 +145,8 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
         Connection conexion = null;
         String consultaConcluir = "UPDATE asignacionesAreas SET estatus = ?, fechaFin = ? "
                 + "WHERE idEstudiante = ? AND estatus = ?";
-        String consultaInsertar = "INSERT INTO asignacionesAreas (fechaInicio, estatus, "
-                + "idEstudiante, idArea) VALUES (?, ?, ?, ?)";
+        String consultaInsertar = "INSERT INTO asignacionesAreas (periodo, fechaInicio, estatus, "
+                + "idEstudiante, idArea) VALUES (?, ?, ?, ?, ?)";
         String consultaBitacora = "INSERT INTO bitacora (accion, tablaAfectada, "
                 + "idRegistroAfectado, detalle, idUsuario) VALUES (?, ?, ?, ?, ?)";
         try {
@@ -166,6 +166,7 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
             try (PreparedStatement sentenciaInsertar = conexion.prepareStatement(
                     consultaInsertar, Statement.RETURN_GENERATED_KEYS)) {
                 int indiceParametro = VALOR_INICIAL_PARAMETRO;
+                sentenciaInsertar.setString(indiceParametro++, asignacion.getPeriodo().trim());
                 sentenciaInsertar.setString(indiceParametro++, asignacion.getFechaInicio());
                 sentenciaInsertar.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
                 sentenciaInsertar.setInt(indiceParametro++, asignacion.getIdEstudiante());
@@ -188,7 +189,8 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
                 sentenciaBitacora.setInt(indiceParametro++, idAsignacionGenerada);
                 sentenciaBitacora.setString(indiceParametro++,
                         "Asignación estudiante ID " + asignacion.getIdEstudiante()
-                        + " al área ID " + asignacion.getIdArea());
+                        + " al área ID " + asignacion.getIdArea()
+                        + " (" + asignacion.getPeriodo() + ")");
                 sentenciaBitacora.setInt(indiceParametro++, idUsuarioEjecutor);
                 sentenciaBitacora.executeUpdate();
             }
@@ -225,4 +227,5 @@ public class AsignacionAreaDAO implements IAsignacionRepositorio{
             }
         }
     }
+
 }
