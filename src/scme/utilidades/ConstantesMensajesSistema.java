@@ -316,6 +316,21 @@ public final class ConstantesMensajesSistema {
             + "constancia se registró correctamente, pero no se pudo enviar la "
             + "notificación por correo electrónico.";
     
+    public static final String INSCRIPCION_INVALIDA = "Debe seleccionar una inscripción "
+            + "válida para asignar la calificación.";
+
+    public static final String CALIFICACION_OBLIGATORIA = "Debe ingresar la calificación "
+            + "final del estudiante.";
+
+    public static final String CALIFICACION_FUERA_DE_RANGO = "La calificación final debe "
+            + "estar en un rango de 0.0 a 10.0.";
+    
+    public static final String CAMPOS_OBLIGATORIOS_DOCUMENTO = "Debe completar todos "
+            + "los datos obligatorios del documento generado.";
+
+    public static final String ARCHIVO_DOCUMENTO_NO_ENCONTRADO = "No se encontró el "
+            + "archivo PDF generado en la ruta especificada o el archivo está vacío.";
+    
     private ConstantesMensajesSistema() {
     }
 }
