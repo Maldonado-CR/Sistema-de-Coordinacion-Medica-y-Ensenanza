@@ -6,6 +6,8 @@ package scme.dominio.contrato;
 
 import scme.dominio.pojo.Usuario;
 import scme.dominio.pojo.UsuarioEstatus;
+import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -13,13 +15,10 @@ import scme.dominio.pojo.UsuarioEstatus;
  */
 public interface IAutenticacionRepositorio {
     
-    public int verificarCredenciales(String noPersonal, String contrasenia) 
-            throws RuntimeException;
-    
-    public UsuarioEstatus verificarEstatusUsuario(int idColaborador) 
-            throws RuntimeException;
-    
-    public Usuario obtenerInformacionUsuario(int idColaborador)
-            throws RuntimeException;
+    int verificarCredenciales(String identificador, String password) throws BaseDatosException;
+
+    EstatusUsuarioEnum verificarEstatusUsuario(int idUsuario) throws BaseDatosException;
+
+    Usuario obtenerInformacionUsuario(int idUsuario) throws BaseDatosException;
     
 }

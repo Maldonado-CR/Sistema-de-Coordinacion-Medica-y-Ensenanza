@@ -42,6 +42,103 @@ public final class ConstantesMensajesSistema {
 
     public static final String CAMPOS_OBLIGATORIOS_ASIGNACION = "Debe seleccionar un "
             + "estudiante, un área clínica, el periodo y la fecha de inicio.";
+ 
+    public static final String ERROR_INTEGRIDAD_DATOS = "Error en la integridad de los "
+            + "datos, inténtelo más tarde.";
+
+    public static final String CURSO_REGISTRADO = "El curso se ha registrado "
+            + "correctamente.";
+
+    public static final String ERROR_REGISTRO_CURSO = "No se pudo completar el registro "
+            + "del curso, intente más tarde.";
+
+    public static final String CURSO_DUPLICADO_PERIODO = "Ya existe un curso registrado "
+            + "con el mismo nombre en este periodo escolar.";
+
+    public static final String LIMITE_CURSOS_PERIODO = "Se ha alcanzado el límite máximo "
+            + "de cursos permitidos en este periodo escolar.";
+
+    public static final String CAMPOS_OBLIGATORIOS_CURSO = "Debe completar todos los "
+            + "campos obligatorios del curso.";
+
+    public static final String CUPO_CURSO_INVALIDO = "El cupo máximo del curso debe "
+            + "ser un número entero mayor a cero.";
+    public static final String ERROR_CARGAR_GUARDIAS = "Error al cargar el listado "
+            + "de guardias registradas, inténtelo más tarde.";
+
+    public static final String GUARDIA_REGISTRADA = "La guardia clínica se ha "
+            + "programado correctamente.";
+
+    public static final String ERROR_REGISTRO_GUARDIA = "No se pudo completar el "
+            + "registro de la guardia clínica, intente más tarde.";
+
+    public static final String GUARDIA_MODIFICADA = "Los datos de la guardia clínica "
+            + "se han actualizado correctamente.";
+
+    public static final String ERROR_MODIFICAR_GUARDIA = "No se pudo actualizar la "
+            + "información de la guardia clínica.";
+
+    public static final String GUARDIA_EMPALMADA = "El estudiante ya tiene una guardia "
+            + "programada que se empalma con el horario seleccionado.";
+
+    public static final String RANGO_HORAS_GUARDIA_INVALIDO = "La duración de la guardia "
+            + "debe ser de mínimo 20 horas y máximo 100 horas.";
+
+    public static final String FECHAS_GUARDIA_INVALIDAS = "La fecha y hora de fin "
+            + "deben ser posteriores a la fecha y hora de inicio.";
+
+    public static final String CAMPOS_OBLIGATORIOS_GUARDIA = "Debe completar todos los "
+            + "campos obligatorios de la guardia clínica.";
+    
+    public static final String SIN_HORARIOS_ASIGNADOS = "No cuenta con turnos clínicos "
+            + "regulares asignados actualmente.";
+
+    public static final String SIN_GUARDIAS_PROGRAMADAS = "No se encontraron guardias "
+            + "clínicas registradas con el filtro seleccionado.";
+    
+    public static final String ERROR_CARGAR_CATALOGOS = "Error al cargar los catálogos "
+            + "del sistema, inténtelo más tarde.";
+
+    public static final String PERSONAL_REGISTRADO = "El miembro del personal se ha "
+            + "registrado correctamente.";
+
+    public static final String ERROR_REGISTRO_PERSONAL = "No se pudo completar el "
+            + "registro del personal, intente más tarde.";
+
+    public static final String PERSONAL_ACTUALIZADO = "Los datos del personal se han "
+            + "actualizado correctamente.";
+
+    public static final String ERROR_ACTUALIZAR_PERSONAL = "No se pudo actualizar la "
+            + "información del personal.";
+
+    public static final String CORREO_DUPLICADO = "El correo electrónico ingresado ya "
+            + "se encuentra registrado en el sistema.";
+
+    public static final String CAMPOS_OBLIGATORIOS_PERSONAL = "Debe completar todos "
+            + "los campos obligatorios del personal.";
+
+    public static final String CONTRASENA_INVALIDA_PERSONAL = "La contraseña debe tener "
+            + "exactamente 12 caracteres alfanuméricos.";
+
+    public static final String PERSONAL_NO_ENCONTRADO = "No se encontró ningún miembro "
+            + "del personal con el criterio ingresado.";
+   
+    public static final String CAMPOS_VACIOS_LOGIN = "Los campos están vacíos.";
+
+    public static final String CREDENCIALES_INCORRECTAS = "Correo electrónico y/o contraseña "
+            + "incorrectos.\nFavor de verificar la información.";
+
+    public static final String BIENVENIDA_USUARIO = "Bienvenido(a) %s al Sistema de "
+            + "Coordinación Médica y Enseñanza.";
+
+    public static final String CUENTA_BLOQUEADA = "Tu cuenta se encuentra bloqueada por "
+            + "seguridad.\nContacta a la Coordinación Académica o restablece tu contraseña.";
+
+    public static final String CUENTA_INACTIVA = "Lo sentimos, tu cuenta ha sido "
+            + "desactivada.\nAcude a la Unidad Médica de Enseñanza para más información.";
+
+    public static final String ESTADO_CUENTA_INVALIDO = "Estado de cuenta no válido. "
+            + "Contacta al administrador.";
 
     private ConstantesMensajesSistema() {
     }

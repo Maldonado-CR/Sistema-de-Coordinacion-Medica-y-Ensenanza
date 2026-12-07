@@ -6,8 +6,9 @@ package scme.dominio.contrato;
 
 import java.util.List;
 import scme.dominio.pojo.Personal;
-import scme.dominio.pojo.Rol;
 import scme.dominio.pojo.UsuarioEstatus;
+import scme.dominio.pojo.enumeraciones.Rol;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -17,30 +18,30 @@ public interface IPersonalRepositorio {
     /**
      * Obtiene el catálogo de roles aplicables a cuentas de personal.
      */
-    public List<Rol> obtenerRolesPersonal();
+    public List<Rol> obtenerRolesPersonal() throws BaseDatosException;
 
     /**
      * Obtiene el catálogo de estados operativos de cuenta de usuario.
      */
-    public List<UsuarioEstatus> obtenerEstatusUsuario();
+    public List<UsuarioEstatus> obtenerEstatusUsuario()throws BaseDatosException;
 
     /**
      * Verifica si un correo electrónico ya está registrado en otro usuario.
      */
-    public boolean existeCorreo(String correo, int idUsuarioExcluir);
+    public boolean existeCorreo(String correo, int idUsuarioExcluir)throws BaseDatosException;
 
     /**
      * Registra un nuevo miembro del personal y su cuenta de usuario en la base de datos.
      */
-    public boolean registrarPersonal(Personal personal, int idUsuarioEjecutor);
+    public boolean registrarPersonal(Personal personal, int idUsuarioEjecutor)throws BaseDatosException;
 
     /**
      * Busca un miembro del personal por coincidencia de nombre o correo electrónico.
      */
-    public Personal buscarPersonalPorCriterio(String criterio);
+    public Personal buscarPersonalPorCriterio(String criterio)throws BaseDatosException;
 
     /**
      * Actualiza los datos personales, rol y estatus de un miembro del personal.
      */
-    public boolean modificarPersonal(Personal personal, int idUsuarioEjecutor);
+    public boolean modificarPersonal(Personal personal, int idUsuarioEjecutor)throws BaseDatosException;
 }

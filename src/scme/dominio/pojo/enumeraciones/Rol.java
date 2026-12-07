@@ -10,7 +10,7 @@ package scme.dominio.pojo.enumeraciones;
  */
 public enum Rol {
     ESTUDIANTE(1, "Estudiante"),
-    PERSONAL_ADMINISTRATIVO(2, "Personal Administrativo"),
+    ADMINISTRADOR(2, "Administrador"),
     COORDINADORA(3, "Coordinadora"),
     TUTOR(4, "Tutor");
 
@@ -28,6 +28,17 @@ public enum Rol {
 
     public String getNombre() {
         return nombre;
+    }
+
+    public static Rol obtenerPorId(int idRol) {
+        Rol rolEncontrado = null;
+        for (Rol rolActual : values()) {
+            if (rolActual.getIdRol() == idRol) {
+                rolEncontrado = rolActual;
+                break;
+            }
+        }
+        return rolEncontrado;
     }
 
     @Override

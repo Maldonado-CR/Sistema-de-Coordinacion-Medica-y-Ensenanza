@@ -7,6 +7,7 @@ package scme.dominio.contrato;
 import java.util.List;
 import scme.dominio.pojo.Estudiante;
 import scme.dominio.pojo.Guardia;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -16,32 +17,32 @@ public interface IGuardiaRepositorio {
     /**
      * Obtiene los estudiantes activos que cuentan con un área clínica vigente asignada.
      */
-    public List<Estudiante> obtenerEstudiantesConAreaVigente();
+    public List<Estudiante> obtenerEstudiantesConAreaVigente()throws BaseDatosException;
 
     /**
      * Obtiene el identificador del área clínica vigente de un estudiante.
      */
-    public int obtenerIdAreaVigenteEstudiante(int idEstudiante);
+    public int obtenerIdAreaVigenteEstudiante(int idEstudiante)throws BaseDatosException;
 
     /**
      * Verifica si un intervalo de fechas y horas se empalma con otra guardia del estudiante.
      */
     public boolean existeEmpalmeGuardia(int idEstudiante, String fechaInicio,
-            String fechaFin, int idGuardiaExcluir);
+            String fechaFin, int idGuardiaExcluir)throws BaseDatosException;
 
     /**
      * Registra una nueva guardia clínica en la base de datos.
      */
-    public boolean registrarGuardia(Guardia guardia, int idUsuarioEjecutor);
+    public boolean registrarGuardia(Guardia guardia, int idUsuarioEjecutor)throws BaseDatosException;
 
     /**
      * Obtiene todas las guardias clínicas registradas para su selección y edición.
      */
-    public List<Guardia> obtenerGuardiasRegistradas();
+    public List<Guardia> obtenerGuardiasRegistradas()throws BaseDatosException;
 
     /**
      * Actualiza las fechas, horas, duración y estado de una guardia existente.
      */
-    public boolean modificarGuardia(Guardia guardia, int idUsuarioEjecutor);
+    public boolean modificarGuardia(Guardia guardia, int idUsuarioEjecutor)throws BaseDatosException;
 }
 

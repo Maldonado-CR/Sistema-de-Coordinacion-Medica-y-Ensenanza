@@ -7,6 +7,7 @@ package scme.dominio.contrato;
 import java.util.List;
 import scme.dominio.pojo.Guardia;
 import scme.dominio.pojo.Horario;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -16,10 +17,10 @@ public interface IHorarioRepositorio {
     /**
      * Obtiene los turnos clínicos regulares asignados a un estudiante.
      */
-    public List<Horario> obtenerHorariosPorEstudiante(int idEstudiante);
+    public List<Horario> obtenerHorariosPorEstudiante(int idEstudiante)throws BaseDatosException;
 
     /**
      * Obtiene las guardias clínicas programadas a un estudiante aplicando filtro de estado.
      */
-    public List<Guardia> obtenerGuardiasPorEstudiante(int idEstudiante, String filtroEstado);
+    public List<Guardia> obtenerGuardiasPorEstudiante(int idEstudiante, String filtroEstado)throws BaseDatosException;
 }

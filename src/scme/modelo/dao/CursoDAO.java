@@ -15,6 +15,8 @@ import java.util.logging.Logger;
 import scme.dominio.contrato.ICursoRepositorio;
 import scme.dominio.pojo.Curso;
 import scme.modelo.ConexionBaseDatos;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  *
@@ -34,7 +36,9 @@ public class CursoDAO implements ICursoRepositorio {
     private static final String ACCION_REGISTRAR_CURSO = "Registrar Curso (CU10)";
 
     @Override
-    public boolean existeCursoEnPeriodo(String nombreCurso, String periodo) {
+    public boolean existeCursoEnPeriodo(String nombreCurso, String periodo)
+            throws BaseDatosException {
+        boolean existeCurso = false;
         String consulta = "SELECT COUNT(idCurso) AS total FROM cursos "
                 + "WHERE LOWER(nombreCurso) = LOWER(?) AND LOWER(periodo) = LOWER(?)";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
@@ -44,18 +48,20 @@ public class CursoDAO implements ICursoRepositorio {
             sentencia.setString(indiceParametro++, periodo.trim());
             try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-                    return resultado.getInt("total") > 0;
+                    existeCurso = resultado.getInt("total") > CONTEO_VACIO;
                 }
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al verificar duplicidad de curso en periodo.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
-        return false;
+        return existeCurso;
     }
 
     @Override
-    public int contarCursosPorPeriodo(String periodo) {
+    public int contarCursosPorPeriodo(String periodo) throws BaseDatosException {
+        int totalCursos = CONTEO_VACIO;
         String consulta = "SELECT COUNT(idCurso) AS total FROM cursos "
                 + "WHERE LOWER(periodo) = LOWER(?)";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
@@ -64,18 +70,20 @@ public class CursoDAO implements ICursoRepositorio {
             sentencia.setString(indiceParametro++, periodo.trim());
             try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-                    return resultado.getInt("total");
+                    totalCursos = resultado.getInt("total");
                 }
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al contar cursos registrados en el periodo.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
-        return 0;
+        return totalCursos;
     }
 
     @Override
-    public boolean registrarCurso(Curso curso, int idUsuarioEjecutor) {
+    public boolean registrarCurso(Curso curso, int idUsuarioEjecutor) throws BaseDatosException {
+        boolean registroExitoso = false;
         Connection conexion = null;
         String consultaCurso = "INSERT INTO cursos (claveCurso, nombreCurso, descripcion, "
                 + "horario, periodo, cupoMaximo, estatus, idPersonalTutor) "
@@ -131,15 +139,17 @@ public class CursoDAO implements ICursoRepositorio {
             }
 
             conexion.commit();
+            registroExitoso = true;
             LOGGER.log(Level.INFO, "Curso registrado exitosamente con ID: {0}", idCursoGenerado);
-            return true;
         } catch (SQLException excepcion) {
             revertirTransaccion(conexion);
             LOGGER.log(Level.SEVERE, "Error al registrar el curso en base de datos.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         } finally {
             cerrarConexionSilenciosamente(conexion);
         }
+        return registroExitoso;
     }
 
     private void revertirTransaccion(Connection conexion) {

@@ -5,6 +5,7 @@
 package scme.dominio.contrato;
 
 import scme.dominio.pojo.Curso;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -14,15 +15,15 @@ public interface ICursoRepositorio {
     /**
      * Verifica si ya existe un curso con el mismo nombre dentro de un periodo escolar.
      */
-    public boolean existeCursoEnPeriodo(String nombreCurso, String periodo);
+    public boolean existeCursoEnPeriodo(String nombreCurso, String periodo)throws BaseDatosException;
     
     /**
      * Cuenta el total de cursos registrados dentro de un periodo escolar semestral.
      */
-    public int contarCursosPorPeriodo(String periodo);
+    public int contarCursosPorPeriodo(String periodo)throws BaseDatosException;
 
     /**
      * Inserta un nuevo curso académico o taller clínico en la base de datos.
      */
-    public boolean registrarCurso(Curso curso, int idUsuarioEjecutor);
+    public boolean registrarCurso(Curso curso, int idUsuarioEjecutor)throws BaseDatosException;
 }

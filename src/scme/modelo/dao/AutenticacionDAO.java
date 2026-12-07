@@ -8,19 +8,32 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import scme.dominio.contrato.IAutenticacionRepositorio;
 import scme.dominio.pojo.Usuario;
 import scme.dominio.pojo.UsuarioEstatus;
+import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.modelo.ConexionBaseDatos;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  *S
  * @author cinth
  */
 public class AutenticacionDAO implements IAutenticacionRepositorio{
+    
+    private static final Logger LOGGER = Logger.getLogger(AutenticacionDAO.class.getName());
+
+    private static final int ID_USUARIO_NO_ENCONTRADO = -1;
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
+    private static final String CADENA_VACIA = "";
+
     @Override
-    public int verificarCredenciales(String identificador, String password) throws RuntimeException {
-        int idUsuario = -1;
+    public int verificarCredenciales(String identificador, String password)
+            throws BaseDatosException {
+        int idUsuario = ID_USUARIO_NO_ENCONTRADO;
         String consulta = "SELECT u.idUsuario "
                 + "FROM usuarios u "
                 + "LEFT JOIN estudiantes e ON u.idUsuario = e.idUsuario "
@@ -29,50 +42,66 @@ public class AutenticacionDAO implements IAutenticacionRepositorio{
                 + "AND u.password = ?";
 
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
-             PreparedStatement ps = conexion.prepareStatement(consulta)) {
-            ps.setString(1, identificador);
-            ps.setString(2, identificador);
-            ps.setString(3, identificador);
-            ps.setString(4, password);
+             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
+            sentencia.setString(indiceParametro++, identificador);
+            sentencia.setString(indiceParametro++, identificador);
+            sentencia.setString(indiceParametro++, identificador);
+            sentencia.setString(indiceParametro++, password);
 
-            try (ResultSet resultado = ps.executeQuery()) {
+            try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
                     idUsuario = resultado.getInt("idUsuario");
                 }
             }
-            return idUsuario;
-        } catch (SQLException e) {
-            throw new RuntimeException("Error de conexión con la base de datos.");
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al verificar las credenciales del usuario.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
+        return idUsuario;
     }
 
     @Override
-    public UsuarioEstatus verificarEstatusUsuario(int idUsuario) throws RuntimeException {
-        UsuarioEstatus estatus = new UsuarioEstatus();
-        String consulta = "SELECT u.idEstatus, e.estatus "
+    public EstatusUsuarioEnum verificarEstatusUsuario(int idUsuario) throws BaseDatosException {
+        EstatusUsuarioEnum estatus = null;
+        String consulta = "SELECT u.idEstatus "
                 + "FROM usuarios u "
                 + "INNER JOIN estatusUsuario e ON e.idEstatus = u.idEstatus "
                 + "WHERE u.idUsuario = ?";
 
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
-             PreparedStatement ps = conexion.prepareStatement(consulta)) {
-            ps.setInt(1, idUsuario);
-            try (ResultSet resultado = ps.executeQuery()) {
+             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
+            sentencia.setInt(indiceParametro++, idUsuario);
+
+            try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-                    estatus.setIdEstatus(resultado.getInt("idEstatus"));
-                    estatus.setEstatus(resultado.getString("estatus"));
-                    return estatus;
+                    int idEstatus = resultado.getInt("idEstatus");
+                    estatus = EstatusUsuarioEnum.obtenerPorId(idEstatus);
+                    if (estatus == null) {
+                        LOGGER.log(Level.WARNING,
+                                "El idEstatus {0} no corresponde a un estatus válido.", idEstatus);
+                        throw new BaseDatosException(
+                                ConstantesMensajesSistema.ERROR_INTEGRIDAD_DATOS);
+                    }
                 } else {
-                    throw new RuntimeException("Error en la integridad de los datos, inténtelo más tarde.");
+                    LOGGER.log(Level.WARNING,
+                            "No se encontró el estatus para el usuario con ID: {0}", idUsuario);
+                    throw new BaseDatosException(
+                            ConstantesMensajesSistema.ERROR_INTEGRIDAD_DATOS);
                 }
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error de conexión con la base de datos.");
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al consultar el estatus del usuario.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
+        return estatus;
     }
 
     @Override
-    public Usuario obtenerInformacionUsuario(int idUsuario) throws RuntimeException {
+    public Usuario obtenerInformacionUsuario(int idUsuario) throws BaseDatosException {
         Usuario usuario = new Usuario();
         String consulta = "SELECT u.idUsuario, u.nombre, u.apellidoPaterno, u.apellidoMaterno, "
                 + "u.correo, u.idRol, r.rol, u.idEstatus, e.estatus "
@@ -82,28 +111,36 @@ public class AutenticacionDAO implements IAutenticacionRepositorio{
                 + "WHERE u.idUsuario = ?";
 
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
-             PreparedStatement ps = conexion.prepareStatement(consulta)) {
-            ps.setInt(1, idUsuario);
-            try (ResultSet resultado = ps.executeQuery()) {
+             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
+            sentencia.setInt(indiceParametro++, idUsuario);
+
+            try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
                     usuario.setIdUsuario(resultado.getInt("idUsuario"));
                     usuario.setNombre(resultado.getString("nombre"));
                     usuario.setApellidoPaterno(resultado.getString("apellidoPaterno"));
+                    String apellidoMaterno = resultado.getString("apellidoMaterno");
                     usuario.setApellidoMaterno(
-                            resultado.getString("apellidoMaterno") != null ? resultado.getString("apellidoMaterno") : "");
+                            (apellidoMaterno != null) ? apellidoMaterno : CADENA_VACIA);
                     usuario.setCorreo(resultado.getString("correo"));
                     usuario.setIdRol(resultado.getInt("idRol"));
                     usuario.setRol(resultado.getString("rol"));
                     usuario.setIdEstatus(resultado.getInt("idEstatus"));
                     usuario.setEstatus(resultado.getString("estatus"));
-                    return usuario;
                 } else {
-                    throw new RuntimeException("Error en la integridad de los datos, inténtelo más tarde.");
+                    LOGGER.log(Level.WARNING,
+                            "No se encontró información completa para el usuario con ID: {0}",
+                            idUsuario);
+                    throw new BaseDatosException(
+                            ConstantesMensajesSistema.ERROR_INTEGRIDAD_DATOS);
                 }
             }
-        } catch (SQLException e) {
-            throw new RuntimeException("Error de conexión con la base de datos.");
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al obtener la información del usuario.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
-    }
-    
+        return usuario;
+    } 
 }

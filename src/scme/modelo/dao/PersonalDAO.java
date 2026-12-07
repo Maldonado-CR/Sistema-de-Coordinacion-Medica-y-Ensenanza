@@ -16,9 +16,12 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import scme.dominio.contrato.IPersonalRepositorio;
 import scme.dominio.pojo.Personal;
-import scme.dominio.pojo.Rol;
 import scme.dominio.pojo.UsuarioEstatus;
+import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
+import scme.dominio.pojo.enumeraciones.Rol;
 import scme.modelo.ConexionBaseDatos;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  *
@@ -27,9 +30,7 @@ import scme.modelo.ConexionBaseDatos;
 public class PersonalDAO implements IPersonalRepositorio{
     private static final Logger LOGGER = Logger.getLogger(PersonalDAO.class.getName());
 
-    private static final int ROL_ESTUDIANTE = 1;
-    private static final int ROL_TUTOR = 4;
-    private static final int ESTATUS_ACTIVO = 1;
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
     private static final int COLUMNA_LLAVE_GENERADA = 1;
     private static final int ID_INVALIDO = 0;
     private static final int CONTEO_VACIO = 0;
@@ -39,36 +40,35 @@ public class PersonalDAO implements IPersonalRepositorio{
     private static final String PREFIJO_EMPLEADO = "EMP-";
     private static final String PUESTO_POR_DEFECTO = "Personal de Enseñanza";
     private static final String TABLA_PERSONAL = "personal";
-    private static final String ACCION_REGISTRO = "Registrar Personal";
-    private static final String ACCION_MODIFICACION = "Modificar Personal";
-    private static final int VALOR_INICIAL_PARAMETRO = 1;
-
+    private static final String ACCION_REGISTRO = "Registrar Personal (CU2)";
+    private static final String ACCION_MODIFICACION = "Modificar Personal (CU3)";
 
     @Override
-    public List<Rol> obtenerRolesPersonal() {
+    public List<Rol> obtenerRolesPersonal() throws BaseDatosException {
         List<Rol> roles = new ArrayList<Rol>();
         String consulta = "SELECT idRol, rol FROM roles WHERE idRol <> ? ORDER BY rol ASC";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
-            sentencia.setInt(indiceParametro++, ROL_ESTUDIANTE);
+            sentencia.setInt(indiceParametro++, Rol.ESTUDIANTE.getIdRol());
             try (ResultSet resultado = sentencia.executeQuery()) {
                 while (resultado.next()) {
-                    Rol rol = new Rol();
-                    rol.setIdRol(resultado.getInt("idRol"));
-                    rol.setRol(resultado.getString("rol"));
-                    roles.add(rol);
+                    Rol rol = Rol.obtenerPorId(resultado.getInt("idRol"));
+                    if (rol != null) {
+                        roles.add(rol);
+                    }
                 }
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al consultar el catálogo de roles de personal.", excepcion);
-            throw new RuntimeException("Error al cargar los datos del formulario, inténtelo más tarde.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CARGAR_DATOS_FORMULARIO, excepcion);
         }
         return roles;
     }
 
     @Override
-    public List<UsuarioEstatus> obtenerEstatusUsuario() {
+    public List<UsuarioEstatus> obtenerEstatusUsuario() throws BaseDatosException {
         List<UsuarioEstatus> estatusUsuarios = new ArrayList<UsuarioEstatus>();
         String consulta = "SELECT idEstatus, estatus FROM estatusUsuario ORDER BY idEstatus ASC";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
@@ -82,18 +82,20 @@ public class PersonalDAO implements IPersonalRepositorio{
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al consultar el catálogo de estatus de usuario.", excepcion);
-            throw new RuntimeException("Error al cargar los catálogos del sistema.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CARGAR_CATALOGOS, excepcion);
         }
         return estatusUsuarios;
     }
 
     @Override
-    public boolean existeCorreo(String correo, int idUsuarioExcluir) {
+    public boolean existeCorreo(String correo, int idUsuarioExcluir) throws BaseDatosException {
         boolean correoDuplicado = false;
         int idExcluir = (idUsuarioExcluir > SIN_EXCLUSION) ? idUsuarioExcluir : SIN_EXCLUSION;
         String consulta = "SELECT COUNT(idUsuario) AS total FROM usuarios "
                 + "WHERE correo = ? AND idUsuario <> ?";
-        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos(); PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, correo);
             sentencia.setInt(indiceParametro++, idExcluir);
@@ -104,13 +106,16 @@ public class PersonalDAO implements IPersonalRepositorio{
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al validar duplicidad de correo electrónico.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
         return correoDuplicado;
     }
 
     @Override
-    public boolean registrarPersonal(Personal personal, int idUsuarioEjecutor) {
+    public boolean registrarPersonal(Personal personal, int idUsuarioEjecutor)
+            throws BaseDatosException {
+        boolean registroExitoso = false;
         Connection conexion = null;
         try {
             conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
@@ -131,19 +136,21 @@ public class PersonalDAO implements IPersonalRepositorio{
                     "Alta de personal: " + personal.getCorreo(), idUsuarioEjecutor);
 
             conexion.commit();
+            registroExitoso = true;
             LOGGER.log(Level.INFO, "Personal registrado exitosamente con ID: {0}", idPersonalGenerado);
-            return true;
         } catch (SQLException excepcion) {
             revertirTransaccion(conexion);
             LOGGER.log(Level.SEVERE, "Error al registrar nuevo personal en base de datos.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         } finally {
             cerrarConexionSilenciosamente(conexion);
         }
+        return registroExitoso;
     }
 
     @Override
-    public Personal buscarPersonalPorCriterio(String criterio) {
+    public Personal buscarPersonalPorCriterio(String criterio) throws BaseDatosException {
         Personal personal = null;
         String patronBusqueda = "%" + criterio.trim() + "%";
         String consulta = "SELECT p.idPersonal, p.noPersonal, p.puesto, p.idArea, "
@@ -169,13 +176,16 @@ public class PersonalDAO implements IPersonalRepositorio{
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al buscar miembro del personal.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
         return personal;
     }
 
     @Override
-    public boolean modificarPersonal(Personal personal, int idUsuarioEjecutor) {
+    public boolean modificarPersonal(Personal personal, int idUsuarioEjecutor)
+            throws BaseDatosException {
+        boolean modificacionExitosa = false;
         Connection conexion = null;
         String consultaUsuario = "UPDATE usuarios SET nombre = ?, apellidoPaterno = ?, "
                 + "apellidoMaterno = ?, correo = ?, idRol = ?, idEstatus = ? "
@@ -201,8 +211,9 @@ public class PersonalDAO implements IPersonalRepositorio{
             int cupoAplicado = resolverCupoTutorados(personal);
             try (PreparedStatement sentenciaPersonal = conexion.prepareStatement(consultaPersonal)) {
                 int indiceParametro = VALOR_INICIAL_PARAMETRO;
-                if (personal.getIdArea() != null && personal.getIdArea().intValue() > ID_INVALIDO) {
-                    sentenciaPersonal.setInt(indiceParametro++, personal.getIdArea().intValue());
+                Integer idArea = personal.getIdArea();
+                if (idArea != null && idArea > ID_INVALIDO) {
+                    sentenciaPersonal.setInt(indiceParametro++, idArea);
                 } else {
                     sentenciaPersonal.setNull(indiceParametro++, Types.INTEGER);
                 }
@@ -215,20 +226,22 @@ public class PersonalDAO implements IPersonalRepositorio{
                     "Actualización de datos para: " + personal.getCorreo(), idUsuarioEjecutor);
 
             conexion.commit();
+            modificacionExitosa = true;
             LOGGER.log(Level.INFO, "Datos del personal actualizados para ID: {0}", personal.getIdPersonal());
-            return true;
         } catch (SQLException excepcion) {
             revertirTransaccion(conexion);
             LOGGER.log(Level.SEVERE, "Error al modificar datos del personal.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         } finally {
             cerrarConexionSilenciosamente(conexion);
         }
+        return modificacionExitosa;
     }
 
     private int resolverCupoTutorados(Personal personal) {
         int cupoAplicado = SIN_CUPO_TUTORADOS;
-        if (personal.getIdRol() == ROL_TUTOR) {
+        if (personal.getIdRol() == Rol.TUTOR.getIdRol()) {
             int cupoSolicitado = personal.getCupoTutorados();
             if (cupoSolicitado > SIN_CUPO_TUTORADOS && cupoSolicitado <= MAX_CUPO_TUTORADOS) {
                 cupoAplicado = cupoSolicitado;
@@ -252,7 +265,7 @@ public class PersonalDAO implements IPersonalRepositorio{
             sentencia.setString(indiceParametro++, personal.getCorreo());
             sentencia.setString(indiceParametro++, personal.getPassword());
             sentencia.setInt(indiceParametro++, personal.getIdRol());
-            sentencia.setInt(indiceParametro++, ESTATUS_ACTIVO);
+            sentencia.setInt(indiceParametro++, EstatusUsuarioEnum.ACTIVO.getIdEstatus());
             sentencia.executeUpdate();
 
             try (ResultSet llavesGeneradas = sentencia.getGeneratedKeys()) {
@@ -278,8 +291,9 @@ public class PersonalDAO implements IPersonalRepositorio{
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setString(indiceParametro++, numeroEmpleado);
             sentencia.setString(indiceParametro++, puesto);
-            if (personal.getIdArea() != null && personal.getIdArea().intValue() > ID_INVALIDO) {
-                sentencia.setInt(indiceParametro++, personal.getIdArea().intValue());
+            Integer idArea = personal.getIdArea();
+            if (idArea != null && idArea > ID_INVALIDO) {
+                sentencia.setInt(indiceParametro++, idArea);
             } else {
                 sentencia.setNull(indiceParametro++, Types.INTEGER);
             }

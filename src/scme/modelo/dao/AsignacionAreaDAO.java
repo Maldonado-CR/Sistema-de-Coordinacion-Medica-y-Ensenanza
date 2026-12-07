@@ -17,7 +17,11 @@ import scme.dominio.contrato.IAsignacionAreaRepositorio;
 import scme.dominio.pojo.Area;
 import scme.dominio.pojo.AsignacionArea;
 import scme.dominio.pojo.Estudiante;
+import scme.dominio.pojo.enumeraciones.EstatusAsignacion;
+import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.modelo.ConexionBaseDatos;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  *
@@ -26,19 +30,19 @@ import scme.modelo.ConexionBaseDatos;
 public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
     private static final Logger LOGGER = Logger.getLogger(AsignacionAreaDAO.class.getName());
 
-    private static final int ESTATUS_USUARIO_ACTIVO = 1;
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
+    private static final int COLUMNA_LLAVE_GENERADA = 1;
+    private static final int ID_INVALIDO = 0;
+    private static final int CONTEO_VACIO = 0;
     private static final String ESTATUS_AREA_ACTIVA = "Activa";
-    private static final String ESTATUS_ASIGNACION_VIGENTE = "Vigente";
-    private static final String ESTATUS_ASIGNACION_CONCLUIDA = "Concluida";
     private static final String TABLA_ASIGNACIONES_AREAS = "asignacionesAreas";
     private static final String ACCION_ASIGNAR_AREA = "Asignar Área Clínica (CU8)";
-    private static final int VALOR_INICIAL_PARAMETRO = 1;
 
     @Override
-    public List<Estudiante> obtenerEstudiantesActivos() {
+    public List<Estudiante> obtenerEstudiantesActivos() throws BaseDatosException {
         List<Estudiante> estudiantes = new ArrayList<Estudiante>();
         String consulta = "SELECT e.idEstudiante, e.matricula, u.idUsuario, u.nombre, "
-                + "u.apellidoPaterno, u.apellidoMaterno, e.institucionProcedencia, "
+                + "u.apellidoPaterno, u.apellidoMaterno, u.correo, e.institucionProcedencia, "
                 + "e.idTipoEstudiante, t.tipo "
                 + "FROM estudiantes e "
                 + "INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
@@ -47,7 +51,7 @@ public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
-            sentencia.setInt(indiceParametro++, ESTATUS_USUARIO_ACTIVO);
+            sentencia.setInt(indiceParametro++, EstatusUsuarioEnum.ACTIVO.getIdEstatus());
             try (ResultSet resultado = sentencia.executeQuery()) {
                 while (resultado.next()) {
                     Estudiante estudiante = new Estudiante();
@@ -57,6 +61,7 @@ public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
                     estudiante.setNombre(resultado.getString("nombre"));
                     estudiante.setApellidoPaterno(resultado.getString("apellidoPaterno"));
                     estudiante.setApellidoMaterno(resultado.getString("apellidoMaterno"));
+                    estudiante.setCorreo(resultado.getString("correo"));
                     estudiante.setInstitucionProcedencia(resultado.getString("institucionProcedencia"));
                     estudiante.setIdTipoEstudiante(resultado.getInt("idTipoEstudiante"));
                     estudiante.setTipoEstudiante(resultado.getString("tipo"));
@@ -65,13 +70,14 @@ public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al cargar los estudiantes activos.", excepcion);
-            throw new RuntimeException("Error al cargar los datos del formulario.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CARGAR_DATOS_FORMULARIO, excepcion);
         }
         return estudiantes;
     }
 
     @Override
-    public List<Area> obtenerAreasActivas() {
+    public List<Area> obtenerAreasActivas() throws BaseDatosException {
         List<Area> areas = new ArrayList<Area>();
         String consulta = "SELECT idArea, nombreArea, descripcion, capacidadMaxima, estatus "
                 + "FROM areas WHERE estatus = ? ORDER BY nombreArea ASC";
@@ -92,34 +98,39 @@ public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al cargar las áreas clínicas activas.", excepcion);
-            throw new RuntimeException("Error al cargar los datos del formulario.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CARGAR_DATOS_FORMULARIO, excepcion);
         }
         return areas;
     }
 
     @Override
-    public int contarEstudiantesEnArea(int idArea) {
+    public int contarEstudiantesEnArea(int idArea) throws BaseDatosException {
+        int totalEstudiantes = CONTEO_VACIO;
         String consulta = "SELECT COUNT(idAsignacionArea) AS total FROM asignacionesAreas "
                 + "WHERE idArea = ? AND estatus = ?";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idArea);
-            sentencia.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
+            sentencia.setString(indiceParametro++, EstatusAsignacion.VIGENTE.getDescripcion());
             try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-                    return resultado.getInt("total");
+                    totalEstudiantes = resultado.getInt("total");
                 }
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al consultar capacidad ocupada del área.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
-        return 0;
+        return totalEstudiantes;
     }
 
     @Override
-    public boolean tieneAsignacionEnPeriodo(int idEstudiante, String periodo) {
+    public boolean tieneAsignacionEnPeriodo(int idEstudiante, String periodo)
+            throws BaseDatosException {
+        boolean tieneAsignacion = false;
         String consulta = "SELECT COUNT(idAsignacionArea) AS total FROM asignacionesAreas "
                 + "WHERE idEstudiante = ? AND LOWER(periodo) = LOWER(?) AND estatus = ?";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
@@ -127,21 +138,24 @@ public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idEstudiante);
             sentencia.setString(indiceParametro++, periodo.trim());
-            sentencia.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
+            sentencia.setString(indiceParametro++, EstatusAsignacion.VIGENTE.getDescripcion());
             try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-                    return resultado.getInt("total") > 0;
+                    tieneAsignacion = resultado.getInt("total") > CONTEO_VACIO;
                 }
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al verificar asignación del estudiante en el periodo.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
-        return false;
+        return tieneAsignacion;
     }
 
     @Override
-    public boolean asignarAreaEstudiante(AsignacionArea asignacion, int idUsuarioEjecutor) {
+    public boolean asignarAreaEstudiante(AsignacionArea asignacion, int idUsuarioEjecutor)
+            throws BaseDatosException {
+        boolean asignacionExitosa = false;
         Connection conexion = null;
         String consultaConcluir = "UPDATE asignacionesAreas SET estatus = ?, fechaFin = ? "
                 + "WHERE idEstudiante = ? AND estatus = ?";
@@ -155,27 +169,30 @@ public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
 
             try (PreparedStatement sentenciaConcluir = conexion.prepareStatement(consultaConcluir)) {
                 int indiceParametro = VALOR_INICIAL_PARAMETRO;
-                sentenciaConcluir.setString(indiceParametro++, ESTATUS_ASIGNACION_CONCLUIDA);
+                sentenciaConcluir.setString(indiceParametro++,
+                        EstatusAsignacion.CONCLUIDA.getDescripcion());
                 sentenciaConcluir.setString(indiceParametro++, asignacion.getFechaInicio());
                 sentenciaConcluir.setInt(indiceParametro++, asignacion.getIdEstudiante());
-                sentenciaConcluir.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
+                sentenciaConcluir.setString(indiceParametro++,
+                        EstatusAsignacion.VIGENTE.getDescripcion());
                 sentenciaConcluir.executeUpdate();
             }
 
-            int idAsignacionGenerada;
+            int idAsignacionGenerada = ID_INVALIDO;
             try (PreparedStatement sentenciaInsertar = conexion.prepareStatement(
                     consultaInsertar, Statement.RETURN_GENERATED_KEYS)) {
                 int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaInsertar.setString(indiceParametro++, asignacion.getPeriodo().trim());
                 sentenciaInsertar.setString(indiceParametro++, asignacion.getFechaInicio());
-                sentenciaInsertar.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
+                sentenciaInsertar.setString(indiceParametro++,
+                        EstatusAsignacion.VIGENTE.getDescripcion());
                 sentenciaInsertar.setInt(indiceParametro++, asignacion.getIdEstudiante());
                 sentenciaInsertar.setInt(indiceParametro++, asignacion.getIdArea());
                 sentenciaInsertar.executeUpdate();
 
                 try (ResultSet llavesGeneradas = sentenciaInsertar.getGeneratedKeys()) {
                     if (llavesGeneradas.next()) {
-                        idAsignacionGenerada = llavesGeneradas.getInt(1);
+                        idAsignacionGenerada = llavesGeneradas.getInt(COLUMNA_LLAVE_GENERADA);
                     } else {
                         throw new SQLException("No se generó identificador para la asignación de área.");
                     }
@@ -196,15 +213,17 @@ public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
             }
 
             conexion.commit();
+            asignacionExitosa = true;
             LOGGER.log(Level.INFO, "Área asignada con éxito. ID asignación: {0}", idAsignacionGenerada);
-            return true;
         } catch (SQLException excepcion) {
             revertirTransaccion(conexion);
             LOGGER.log(Level.SEVERE, "Error al registrar la asignación de área clínica.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         } finally {
             cerrarConexionSilenciosamente(conexion);
         }
+        return asignacionExitosa;
     }
 
     private void revertirTransaccion(Connection conexion) {
@@ -227,5 +246,4 @@ public class AsignacionAreaDAO implements IAsignacionAreaRepositorio{
             }
         }
     }
-
 }

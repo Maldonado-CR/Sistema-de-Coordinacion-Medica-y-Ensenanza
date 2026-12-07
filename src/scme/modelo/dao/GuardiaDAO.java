@@ -16,7 +16,11 @@ import java.util.logging.Logger;
 import scme.dominio.contrato.IGuardiaRepositorio;
 import scme.dominio.pojo.Estudiante;
 import scme.dominio.pojo.Guardia;
+import scme.dominio.pojo.enumeraciones.EstatusAsignacion;
+import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.modelo.ConexionBaseDatos;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  *
@@ -26,20 +30,21 @@ public class GuardiaDAO implements IGuardiaRepositorio {
 
     private static final Logger LOGGER = Logger.getLogger(GuardiaDAO.class.getName());
 
-    private static final int ESTATUS_USUARIO_ACTIVO = 1;
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
+    private static final int COLUMNA_LLAVE_GENERADA = 1;
+    private static final int ID_INVALIDO = 0;
+    private static final int CONTEO_VACIO = 0;
     private static final int SIN_AREA_ASIGNADA = -1;
     private static final int SIN_EXCLUSION = 0;
-    private static final String ESTATUS_ASIGNACION_VIGENTE = "Vigente";
     private static final String ESTATUS_GUARDIA_PROGRAMADA = "Programada";
     private static final String ESTATUS_GUARDIA_CANCELADA = "Cancelada";
     private static final String NOMBRE_GUARDIA_POR_DEFECTO = "Guardia Clínica";
     private static final String TABLA_GUARDIAS = "guardias";
     private static final String ACCION_REGISTRAR_GUARDIA = "Registrar Guardias (CU14)";
     private static final String ACCION_MODIFICAR_GUARDIA = "Modificar Guardias (CU16)";
-    private static final int VALOR_INICIAL_PARAMETRO = 1;
 
     @Override
-    public List<Estudiante> obtenerEstudiantesConAreaVigente() {
+    public List<Estudiante> obtenerEstudiantesConAreaVigente() throws BaseDatosException {
         List<Estudiante> estudiantes = new ArrayList<Estudiante>();
         String consulta = "SELECT DISTINCT e.idEstudiante, e.matricula, u.idUsuario, u.nombre, "
                 + "u.apellidoPaterno, u.apellidoMaterno, u.correo "
@@ -49,9 +54,9 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                 + "WHERE u.idEstatus = ? AND aa.estatus = ? ORDER BY e.matricula ASC";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
-            sentencia.setInt(indiceParametro++, ESTATUS_USUARIO_ACTIVO);
-            sentencia.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
+            sentencia.setInt(indiceParametro++, EstatusUsuarioEnum.ACTIVO.getIdEstatus());
+            sentencia.setString(indiceParametro++, EstatusAsignacion.VIGENTE.getDescripcion());
             try (ResultSet resultado = sentencia.executeQuery()) {
                 while (resultado.next()) {
                     Estudiante estudiante = new Estudiante();
@@ -67,42 +72,46 @@ public class GuardiaDAO implements IGuardiaRepositorio {
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al cargar estudiantes con área vigente.", excepcion);
-            throw new RuntimeException("Error al cargar los estudiantes disponibles.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CARGAR_DATOS_FORMULARIO, excepcion);
         }
         return estudiantes;
     }
 
     @Override
-    public int obtenerIdAreaVigenteEstudiante(int idEstudiante) {
+    public int obtenerIdAreaVigenteEstudiante(int idEstudiante) throws BaseDatosException {
+        int idArea = SIN_AREA_ASIGNADA;
         String consulta = "SELECT idArea FROM asignacionesAreas "
                 + "WHERE idEstudiante = ? AND estatus = ? LIMIT 1";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
             int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idEstudiante);
-            sentencia.setString(indiceParametro++, ESTATUS_ASIGNACION_VIGENTE);
+            sentencia.setString(indiceParametro++, EstatusAsignacion.VIGENTE.getDescripcion());
             try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-                    return resultado.getInt("idArea");
+                    idArea = resultado.getInt("idArea");
                 }
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al obtener área vigente del estudiante.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
-        return SIN_AREA_ASIGNADA;
+        return idArea;
     }
 
     @Override
     public boolean existeEmpalmeGuardia(int idEstudiante, String fechaInicio,
-            String fechaFin, int idGuardiaExcluir) {
+            String fechaFin, int idGuardiaExcluir) throws BaseDatosException {
+        boolean existeEmpalme = false;
         int idExcluir = (idGuardiaExcluir > SIN_EXCLUSION) ? idGuardiaExcluir : SIN_EXCLUSION;
         String consulta = "SELECT COUNT(idGuardia) AS total FROM guardias "
                 + "WHERE idEstudiante = ? AND estatus <> ? AND idGuardia <> ? "
                 + "AND fechaInicio < ? AND fechaFin > ?";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            int indiceParametro = 1;
+            int indiceParametro = VALOR_INICIAL_PARAMETRO;
             sentencia.setInt(indiceParametro++, idEstudiante);
             sentencia.setString(indiceParametro++, ESTATUS_GUARDIA_CANCELADA);
             sentencia.setInt(indiceParametro++, idExcluir);
@@ -110,18 +119,21 @@ public class GuardiaDAO implements IGuardiaRepositorio {
             sentencia.setString(indiceParametro++, fechaInicio);
             try (ResultSet resultado = sentencia.executeQuery()) {
                 if (resultado.next()) {
-                    return resultado.getInt("total") > 0;
+                    existeEmpalme = resultado.getInt("total") > CONTEO_VACIO;
                 }
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al validar empalme de guardia clínica.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
-        return false;
+        return existeEmpalme;
     }
 
     @Override
-    public boolean registrarGuardia(Guardia guardia, int idUsuarioEjecutor) {
+    public boolean registrarGuardia(Guardia guardia, int idUsuarioEjecutor)
+            throws BaseDatosException {
+        boolean registroExitoso = false;
         Connection conexion = null;
         String consulta = "INSERT INTO guardias (nombreGuardia, fechaInicio, fechaFin, "
                 + "horasProgramadas, descripcion, estatus, idEstudiante, idArea) "
@@ -135,10 +147,10 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                     ? guardia.getNombreGuardia().trim()
                     : NOMBRE_GUARDIA_POR_DEFECTO;
 
-            int idGuardiaGenerada;
+            int idGuardiaGenerada = ID_INVALIDO;
             try (PreparedStatement sentenciaGuardia = conexion.prepareStatement(
                     consulta, Statement.RETURN_GENERATED_KEYS)) {
-                int indiceParametro = 1;
+                int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaGuardia.setString(indiceParametro++, nombreGuardia);
                 sentenciaGuardia.setString(indiceParametro++, guardia.getFechaInicio());
                 sentenciaGuardia.setString(indiceParametro++, guardia.getFechaFin());
@@ -151,7 +163,7 @@ public class GuardiaDAO implements IGuardiaRepositorio {
 
                 try (ResultSet llavesGeneradas = sentenciaGuardia.getGeneratedKeys()) {
                     if (llavesGeneradas.next()) {
-                        idGuardiaGenerada = llavesGeneradas.getInt(1);
+                        idGuardiaGenerada = llavesGeneradas.getInt(COLUMNA_LLAVE_GENERADA);
                     } else {
                         throw new SQLException("No se generó el identificador de la guardia.");
                     }
@@ -163,19 +175,21 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                     idUsuarioEjecutor);
 
             conexion.commit();
+            registroExitoso = true;
             LOGGER.log(Level.INFO, "Guardia registrada con éxito. ID: {0}", idGuardiaGenerada);
-            return true;
         } catch (SQLException excepcion) {
             revertirTransaccion(conexion);
             LOGGER.log(Level.SEVERE, "Error al registrar guardia clínica.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         } finally {
             cerrarConexionSilenciosamente(conexion);
         }
+        return registroExitoso;
     }
 
     @Override
-    public List<Guardia> obtenerGuardiasRegistradas() {
+    public List<Guardia> obtenerGuardiasRegistradas() throws BaseDatosException {
         List<Guardia> guardias = new ArrayList<Guardia>();
         String consulta = "SELECT g.idGuardia, g.nombreGuardia, g.fechaInicio, g.fechaFin, "
                 + "g.horasProgramadas, g.descripcion, g.estatus, g.idEstudiante, "
@@ -207,13 +221,16 @@ public class GuardiaDAO implements IGuardiaRepositorio {
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al cargar el listado de guardias registradas.", excepcion);
-            throw new RuntimeException("Error al cargar las guardias registradas.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CARGAR_GUARDIAS, excepcion);
         }
         return guardias;
     }
 
     @Override
-    public boolean modificarGuardia(Guardia guardia, int idUsuarioEjecutor) {
+    public boolean modificarGuardia(Guardia guardia, int idUsuarioEjecutor)
+            throws BaseDatosException {
+        boolean modificacionExitosa = false;
         Connection conexion = null;
         String consulta = "UPDATE guardias SET fechaInicio = ?, fechaFin = ?, "
                 + "horasProgramadas = ?, estatus = ? WHERE idGuardia = ?";
@@ -222,7 +239,7 @@ public class GuardiaDAO implements IGuardiaRepositorio {
             conexion.setAutoCommit(false);
 
             try (PreparedStatement sentenciaActualizar = conexion.prepareStatement(consulta)) {
-                int indiceParametro = 1;
+                int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaActualizar.setString(indiceParametro++, guardia.getFechaInicio());
                 sentenciaActualizar.setString(indiceParametro++, guardia.getFechaFin());
                 sentenciaActualizar.setInt(indiceParametro++, guardia.getHorasProgramadas());
@@ -236,15 +253,17 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                     + " a estado " + guardia.getEstatus(), idUsuarioEjecutor);
 
             conexion.commit();
+            modificacionExitosa = true;
             LOGGER.log(Level.INFO, "Guardia modificada con éxito. ID: {0}", guardia.getIdGuardia());
-            return true;
         } catch (SQLException excepcion) {
             revertirTransaccion(conexion);
             LOGGER.log(Level.SEVERE, "Error al modificar la guardia clínica.", excepcion);
-            throw new RuntimeException("Error de conexión a la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         } finally {
             cerrarConexionSilenciosamente(conexion);
         }
+        return modificacionExitosa;
     }
 
     private void registrarBitacora(Connection conexion, String accion,

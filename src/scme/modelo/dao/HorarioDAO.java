@@ -16,6 +16,8 @@ import scme.dominio.contrato.IHorarioRepositorio;
 import scme.dominio.pojo.Guardia;
 import scme.dominio.pojo.Horario;
 import scme.modelo.ConexionBaseDatos;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  *
@@ -25,12 +27,12 @@ public class HorarioDAO implements IHorarioRepositorio {
 
     private static final Logger LOGGER = Logger.getLogger(HorarioDAO.class.getName());
 
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
     private static final String ESTATUS_HORARIO_ACTIVO = "Activo";
     private static final String FILTRO_TODOS = "Todos";
-    private static final int VALOR_INICIAL_PARAMETRO = 1;
 
     @Override
-    public List<Horario> obtenerHorariosPorEstudiante(int idEstudiante) {
+    public List<Horario> obtenerHorariosPorEstudiante(int idEstudiante) throws BaseDatosException {
         List<Horario> horarios = new ArrayList<Horario>();
         String consulta = "SELECT h.idHorario, h.diaSemana, h.horaInicio, h.horaFin, h.estatus, "
                 + "h.idEstudiante, CONCAT(u.nombre, ' ', u.apellidoPaterno, ' ', "
@@ -62,13 +64,15 @@ public class HorarioDAO implements IHorarioRepositorio {
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al consultar horarios regulares del estudiante.", excepcion);
-            throw new RuntimeException("Error de conexión con la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
         return horarios;
     }
 
     @Override
-    public List<Guardia> obtenerGuardiasPorEstudiante(int idEstudiante, String filtroEstado) {
+    public List<Guardia> obtenerGuardiasPorEstudiante(int idEstudiante, String filtroEstado)
+            throws BaseDatosException {
         List<Guardia> guardias = new ArrayList<Guardia>();
         boolean aplicaFiltroEstado = (filtroEstado != null
                 && !filtroEstado.trim().isEmpty()
@@ -118,7 +122,8 @@ public class HorarioDAO implements IHorarioRepositorio {
             }
         } catch (SQLException excepcion) {
             LOGGER.log(Level.SEVERE, "Error al consultar guardias programadas del estudiante.", excepcion);
-            throw new RuntimeException("Error de conexión con la base de datos.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, excepcion);
         }
         return guardias;
     }
