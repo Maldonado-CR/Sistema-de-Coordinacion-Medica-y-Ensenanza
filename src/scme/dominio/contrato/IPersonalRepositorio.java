@@ -44,4 +44,6 @@ public interface IPersonalRepositorio {
      * Actualiza los datos personales, rol y estatus de un miembro del personal.
      */
     public boolean modificarPersonal(Personal personal, int idUsuarioEjecutor)throws BaseDatosException;
+    
+    public List<Personal> obtenerTodoElPersonal() throws BaseDatosException;
 }

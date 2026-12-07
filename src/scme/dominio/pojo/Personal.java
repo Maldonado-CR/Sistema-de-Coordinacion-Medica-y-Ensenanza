@@ -179,5 +179,16 @@ public class Personal {
         String materno = (apellidoMaterno != null) ? " " + apellidoMaterno : "";
         return nombre + " " + apellidoPaterno + materno;
     }
+    
+    @Override
+    public String toString() {
+        String identificador = (noPersonal != null && !noPersonal.trim().isEmpty())
+                ? noPersonal.trim() + " - "
+                : "";
+        String etiquetaRol = (rol != null && !rol.trim().isEmpty())
+                ? " [" + rol.trim() + "]"
+                : "";
+        return identificador + obtenerNombreCompleto() + " (" + correo + ")" + etiquetaRol;
+    }
 
 }

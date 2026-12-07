@@ -331,6 +331,68 @@ public final class ConstantesMensajesSistema {
     public static final String ARCHIVO_DOCUMENTO_NO_ENCONTRADO = "No se encontró el "
             + "archivo PDF generado en la ruta especificada o el archivo está vacío.";
     
+    
+public static final String TITULO_REGISTRO_PERSONAL = "Registro de Personal";
+
+    public static final String TITULO_VALIDACION_PERSONAL = "Validación de Datos";
+
+public static final String TITULO_BUSQUEDA_PERSONAL = "Búsqueda de Personal";
+
+    public static final String TITULO_MODIFICACION_PERSONAL = "Modificación de Personal";
+
+    public static final String SELECCIONAR_PERSONAL_MODIFICAR = "Primero busque y "
+            + "seleccione un miembro del personal antes de guardar cambios.";
+public static final String TITULO_ASIGNACION_AREA = "Asignación de Área Clínica";
+
+    public static final String TITULO_VALIDACION_ASIGNACION = "Validación de Asignación";
+
+public static final String TITULO_REGISTRO_CURSO = "Registro de Curso";
+
+    public static final String TITULO_VALIDACION_CURSO = "Validación de Curso";
+
+    public static final String CUPO_MAXIMO_INVALIDO = "El cupo máximo debe ser un "
+            + "número entero mayor a cero.";
+
+public static final String TITULO_REGISTRO_GUARDIA = "Registro de Guardia Clínica";
+
+    public static final String TITULO_VALIDACION_GUARDIA = "Validación de Guardia";
+
+    public static final String FORMATO_HORA_INVALIDO = "Las horas de inicio y fin deben "
+            + "capturarse en formato válido de 24 horas (HH:MM), por ejemplo 08:00 o 20:00.";
+
+    public static final String RANGO_FECHA_HORA_GUARDIA_INVALIDO = "La fecha y hora de fin "
+            + "deben ser posteriores a la fecha y hora de inicio de la guardia.";
+
+public static final String ESTUDIANTE_SIN_AREA_VIGENTE = "El estudiante seleccionado "
+            + "no cuenta con un área clínica vigente asignada.";
+
+    public static final String HORAS_GUARDIA_INVALIDAS = "La duración de la guardia "
+            + "debe ser de al menos una hora completa.";
+
+    public static final String GUARDIA_REGISTRADA_EXITO = "La guardia clínica se "
+            + "programó correctamente.";
+
+    public static final String ERROR_REGISTRAR_GUARDIA = "No fue posible registrar la "
+            + "guardia clínica en la base de datos.";
+
+    public static final String SELECCIONAR_GUARDIA_MODIFICAR = "Seleccione una guardia "
+            + "de la lista antes de guardar cambios.";
+
+    public static final String ESTATUS_GUARDIA_OBLIGATORIO = "Debe seleccionar un "
+            + "estatus válido para la guardia.";
+
+    public static final String GUARDIA_MODIFICADA_EXITO = "Los datos de la guardia "
+            + "clínica se actualizaron correctamente.";
+    
+    public static final String SIN_GUARDIAS_REGISTRADAS = "No se encontraron horarios "
+            + "o guardias clínicas que coincidan con los criterios de búsqueda.";
+    
+    public static final String TITULO_MODIFICACION_GUARDIA = "Modificación de Guardia Clínica";
+    
+    public static final String PERSONAL_ACTUALIZADO_CORREO_ENVIADO = "Los datos del personal "
+            + "se actualizaron correctamente y se envió una notificación al nuevo correo "
+            + "con las instrucciones para establecer su contraseña.";
+    
     private ConstantesMensajesSistema() {
     }
 }

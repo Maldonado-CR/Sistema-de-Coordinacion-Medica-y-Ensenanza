@@ -371,4 +371,61 @@ public class ServicioCorreo {
                     "Error al enviar aviso de cambio de horario a: " + correoDestinatario, excepcion);
         }
     }
+    
+    /**
+     * Notifica al miembro del personal que su cuenta fue vinculada a este correo
+     * e indica cómo establecer su contraseña mediante el flujo de recuperación.
+     */
+    public static void enviarCorreoActualizacionCorreo(String correoDestinatario,
+            String nombreCompleto, String rolUsuario) {
+        try {
+            Session sesion = crearSesionCorreo();
+            Message mensaje = new MimeMessage(sesion);
+            mensaje.setFrom(new InternetAddress(CORREO_REMITENTE));
+            mensaje.setRecipients(Message.RecipientType.TO, InternetAddress.parse(correoDestinatario));
+            mensaje.setSubject("Actualización de Correo Institucional - SCME");
+
+            StringBuilder contenidoHtml = new StringBuilder();
+            contenidoHtml.append("<html><body style='font-family: Arial, sans-serif; color: #333333; line-height: 1.6; background-color: #f4f6f9; padding: 20px;'>");
+            contenidoHtml.append("<div style='max-width: 550px; margin: 20px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #eef2f5;'>");
+
+            contenidoHtml.append("  <div style='background-color: #0c4c84; padding: 25px; text-align: center; color: #ffffff;'>");
+            contenidoHtml.append("    <h2 style='margin: 0; font-size: 20px; font-weight: bold;'>Sistema de Coordinación Médica y Enseñanza</h2>");
+            contenidoHtml.append("    <p style='margin: 6px 0 0 0; font-size: 12px; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px;'>Unidad Médica de Enseñanza</p>");
+            contenidoHtml.append("  </div>");
+
+            contenidoHtml.append("  <div style='padding: 30px; background-color: #ffffff;'>");
+            contenidoHtml.append("    <p style='margin-top: 0; font-size: 15px;'>Estimado(a) <b>").append(nombreCompleto).append("</b>,</p>");
+            contenidoHtml.append("    <p style='font-size: 14px; color: #555555;'>Te informamos que tu cuenta con el perfil de <b>").append(rolUsuario)
+                    .append("</b> en el SCME ha sido vinculada a esta dirección de correo electrónico.</p>");
+
+            contenidoHtml.append("    <div style='margin: 20px 0; padding: 16px; background-color: #f8f9fa; border-radius: 8px; border: 1px solid #ebedf0;'>");
+            contenidoHtml.append("      <div style='margin-bottom: 10px;'>");
+            contenidoHtml.append("        <span style='font-size: 14px; color: #666666;'><b>Usuario de acceso:</b> </span>");
+            contenidoHtml.append("        <span style='font-family: monospace; font-size: 14px; color: #0c4c84; font-weight: bold; background-color: #e6f0fa; padding: 4px 8px; border-radius: 4px;'>")
+                    .append(correoDestinatario).append("</span>");
+            contenidoHtml.append("      </div>");
+            contenidoHtml.append("      <p style='margin: 0; font-size: 13px; color: #444444;'>Para configurar tu contraseña de ingreso, abre la aplicación SCME y selecciona la opción <b>\"¿Olvidaste tu contraseña?\"</b> en la pantalla de inicio de sesión para recibir un código de verificación.</p>");
+            contenidoHtml.append("    </div>");
+
+            contenidoHtml.append("    <p style='color: #999999; font-size: 12px; margin-top: 25px; text-align: center; border-top: 1px solid #f0f2f5; padding-top: 15px;'><i>Mensaje automático institucional, por favor no respondas a este correo.</i></p>");
+            contenidoHtml.append("  </div>");
+
+            contenidoHtml.append("  <div style='background-color: #f8f9fa; padding: 15px; text-align: center; font-size: 11px; color: #777777; border-top: 1px solid #ebedf0;'>");
+            contenidoHtml.append("    Unidad Médica de Enseñanza &bull; Coordinación Académica y Clínica");
+            contenidoHtml.append("  </div>");
+            contenidoHtml.append("</div>");
+            contenidoHtml.append("</body></html>");
+
+            mensaje.setContent(contenidoHtml.toString(), "text/html; charset=utf-8");
+            Transport.send(mensaje);
+            REGISTRADOR.log(Level.INFO,
+                    "Notificación de actualización de correo enviada a: {0}", correoDestinatario);
+
+        } catch (MessagingException excepcion) {
+            REGISTRADOR.log(Level.SEVERE,
+                    "Error al enviar notificación de actualización de correo a: " + correoDestinatario,
+                    excepcion);
+        }
+    }
 }

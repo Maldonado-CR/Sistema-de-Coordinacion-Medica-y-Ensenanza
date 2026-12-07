@@ -14,9 +14,9 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="540.0" prefWidth="640.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLModificarPersonalController">
+<AnchorPane prefHeight="580.0" prefWidth="640.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLModificarPersonalController">
    <children>
-      <VBox spacing="18.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
+      <VBox spacing="16.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
          <padding>
             <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
          </padding>
@@ -26,24 +26,18 @@
                   <Label text="Modificar Datos del Personal (SCME-CU3)" textFill="#0F172A">
                      <font><Font name="System Bold" size="20.0" /></font>
                   </Label>
-                  <Label text="Busque al miembro del personal para editar su información, rol o estatus." textFill="#64748B">
+                  <Label text="Seleccione al miembro del personal para editar su información, rol o estatus." textFill="#64748B">
                      <font><Font size="13.0" /></font>
                   </Label>
                </children>
             </VBox>
-            <VBox spacing="6.0" style="-fx-background-color: #F1F5F9; -fx-padding: 12; -fx-background-radius: 8;">
+            <VBox spacing="8.0" style="-fx-background-color: #F1F5F9; -fx-padding: 12; -fx-background-radius: 8;">
                <children>
-                  <Label text="BUSCAR / SELECCIONAR PERSONAL A MODIFICAR" textFill="#475569">
+                  <Label text="SELECCIONAR PERSONAL REGISTRADO" textFill="#475569">
                      <font><Font name="System Bold" size="11.0" /></font>
                   </Label>
-                  <HBox spacing="10.0">
-                     <children>
-                        <TextField fx:id="txtBuscarPersonal" prefHeight="35.0" promptText="Buscar por nombre o correo..." HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnBuscar" mnemonicParsing="false" prefHeight="35.0" prefWidth="90.0" style="-fx-background-color: #334155; -fx-background-radius: 6; -fx-cursor: hand;" text="Buscar" textFill="WHITE">
-                           <font><Font name="System Bold" size="12.0" /></font>
-                        </Button>
-                     </children>
-                  </HBox>
+                  <TextField fx:id="txtFiltroPersonal" prefHeight="32.0" promptText="Filtrar lista por no. personal, nombre o correo..." />
+                  <ComboBox fx:id="cmbPersonalExistente" maxWidth="1.7976931348623157E308" onAction="#handleSeleccionPersonal" prefHeight="35.0" promptText="-- Seleccione un miembro del personal --" />
                </children>
             </VBox>
             <Separator />
@@ -91,12 +85,12 @@
                </children>
             </GridPane>
             <HBox alignment="CENTER_RIGHT" spacing="12.0">
-               <VBox.margin><Insets top="8.0" /></VBox.margin>
+               <VBox.margin><Insets top="6.0" /></VBox.margin>
                <children>
-                  <Button fx:id="btnCancelar" mnemonicParsing="false" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cancelar" textFill="#334155">
+                  <Button mnemonicParsing="false" onAction="#handleBotonCancelar" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cancelar" textFill="#334155">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
-                  <Button fx:id="btnGuardarCambios" mnemonicParsing="false" prefHeight="38.0" prefWidth="150.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Guardar Cambios" textFill="WHITE">
+                  <Button mnemonicParsing="false" onAction="#handleBotonGuardarCambios" prefHeight="38.0" prefWidth="150.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Guardar Cambios" textFill="WHITE">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
                </children>
