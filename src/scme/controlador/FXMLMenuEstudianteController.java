@@ -7,15 +7,20 @@ package scme.controlador;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
-import scme.SCME;
+import scme.dominio.pojo.Usuario;
 
 /**
  * FXML Controller class
@@ -24,31 +29,97 @@ import scme.SCME;
  */
 public class FXMLMenuEstudianteController implements Initializable {
 
-    @FXML
-    private VBox vbContenido;
+    private static final Logger LOGGER =
+            Logger.getLogger(FXMLMenuEstudianteController.class.getName());
 
-    /**
-     * Initializes the controller class.
-     */
+    @FXML
+    private Label lbUsuarioActivo;
+
+    private Usuario usuarioSesion;
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
-    }    
+    }
 
-    @FXML
-    private void handleCerrarSesion(ActionEvent event) {
-        try {
-            Stage escenario = (Stage) vbContenido.getScene().getWindow();
-            FXMLLoader loader = new FXMLLoader(SCME.class.getResource("vista/FXMLIniciarSesion.fxml"));
-            Parent vista = loader.load();
-
-            Scene escena = new Scene(vista);
-            escenario.setScene(escena);
-            escenario.setTitle("Iniciar Sesión");
-            escenario.show();
-        } catch (IOException e) {
-            e.printStackTrace();
+    public void inicializarUsuario(Usuario usuario) {
+        this.usuarioSesion = usuario;
+        if (usuario != null && usuario.getCorreo() != null) {
+            lbUsuarioActivo.setText("Estudiante: " + usuario.getCorreo());
         }
     }
-    
+
+    @FXML
+    private void handleBotonConsultarCursos(ActionEvent evento) {
+        mostrarAvisoModuloNoHabilitado("Consultar Cursos (SCME-CU11)");
+    }
+
+    @FXML
+    private void handleBotonConsultarHorario(ActionEvent evento) {
+        abrirVentanaModulo("/scme/vista/FXMLConsultarHorario.fxml",
+                "Consultar Horario y Guardias (SCME-CU15)");
+    }
+
+    @FXML
+    private void handleBotonRegistrarAsistencia(ActionEvent evento) {
+        abrirVentanaModulo("/scme/vista/FXMLRegistrarAsistencia.fxml",
+                "Registrar Asistencia (SCME-CU17)");
+    }
+
+    @FXML
+    private void handleBotonAniadirConstancia(ActionEvent evento) {
+        abrirVentanaModulo("/scme/vista/FXMLAniadirConstancia.fxml",
+                "Añadir Constancia (SCME-CU20)");
+    }
+
+    @FXML
+    private void handleBotonVisualizarNotificacion(ActionEvent evento) {
+        mostrarAvisoModuloNoHabilitado("Visualizar Notificación (SCME-CU25)");
+    }
+
+    @FXML
+    private void handleBotonCerrarSesion(ActionEvent evento) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(
+                    getClass().getResource("/scme/vista/FXMLIniciarSesion.fxml"));
+            Parent raiz = cargador.load();
+            Stage escenarioActual = (Stage) ((Node) evento.getSource()).getScene().getWindow();
+            escenarioActual.setScene(new Scene(raiz));
+            escenarioActual.setTitle("SCME - Iniciar Sesión");
+            escenarioActual.centerOnScreen();
+        } catch (IOException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al regresar a la pantalla de inicio de sesión.", excepcion);
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de navegación",
+                    "No se pudo cargar la ventana de inicio de sesión.");
+        }
+    }
+
+    private void abrirVentanaModulo(String rutaFxml, String tituloVentana) {
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(rutaFxml));
+            Parent raiz = cargador.load();
+            Stage escenarioModulo = new Stage();
+            escenarioModulo.initModality(Modality.APPLICATION_MODAL);
+            escenarioModulo.setTitle(tituloVentana);
+            escenarioModulo.setScene(new Scene(raiz));
+            escenarioModulo.showAndWait();
+        } catch (IOException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al abrir la vista: " + rutaFxml, excepcion);
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al abrir módulo",
+                    "No se pudo cargar la vista solicitada (" + tituloVentana + ").");
+        }
+    }
+
+    private void mostrarAvisoModuloNoHabilitado(String nombreModulo) {
+        mostrarAlerta(Alert.AlertType.INFORMATION, "Módulo no habilitado",
+                "La opción \"" + nombreModulo + "\" no forma parte de los casos de uso "
+                + "implementados en esta entrega.");
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alerta = new Alert(tipo);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(null);
+        alerta.setContentText(mensaje);
+        alerta.showAndWait();
+    }
 }

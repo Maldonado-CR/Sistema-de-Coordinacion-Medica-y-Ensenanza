@@ -4,14 +4,13 @@
  */
 package scme.dominio;
 
-import nutricionalappfx.utilidades.Utilidades;
 import scme.dominio.contrato.IAutenticacionRepositorio;
 import scme.dominio.pojo.Autenticacion;
 import scme.dominio.pojo.Usuario;
-import scme.dominio.pojo.UsuarioEstatus;
 import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.modelo.excepciones.BaseDatosException;
 import scme.utilidades.ConstantesMensajesSistema;
+import scme.utilidades.Utilidades;
 
 /**
  *

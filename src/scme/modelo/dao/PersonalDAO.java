@@ -16,7 +16,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import scme.dominio.contrato.IPersonalRepositorio;
 import scme.dominio.pojo.Personal;
-import scme.dominio.pojo.UsuarioEstatus;
 import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.dominio.pojo.enumeraciones.Rol;
 import scme.modelo.ConexionBaseDatos;
@@ -68,20 +67,22 @@ public class PersonalDAO implements IPersonalRepositorio{
     }
 
     @Override
-    public List<UsuarioEstatus> obtenerEstatusUsuario() throws BaseDatosException {
-        List<UsuarioEstatus> estatusUsuarios = new ArrayList<UsuarioEstatus>();
-        String consulta = "SELECT idEstatus, estatus FROM estatusUsuario ORDER BY idEstatus ASC";
+    public List<EstatusUsuarioEnum> obtenerEstatusUsuario() throws BaseDatosException {
+        List<EstatusUsuarioEnum> estatusUsuarios = new ArrayList<EstatusUsuarioEnum>();
+        String consulta = "SELECT idEstatus FROM estatusUsuario ORDER BY idEstatus ASC";
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
              PreparedStatement sentencia = conexion.prepareStatement(consulta);
              ResultSet resultado = sentencia.executeQuery()) {
             while (resultado.next()) {
-                UsuarioEstatus estatus = new UsuarioEstatus();
-                estatus.setIdEstatus(resultado.getInt("idEstatus"));
-                estatus.setEstatus(resultado.getString("estatus"));
-                estatusUsuarios.add(estatus);
+                EstatusUsuarioEnum estatus = EstatusUsuarioEnum.obtenerPorId(
+                        resultado.getInt("idEstatus"));
+                if (estatus != null) {
+                    estatusUsuarios.add(estatus);
+                }
             }
         } catch (SQLException excepcion) {
-            LOGGER.log(Level.SEVERE, "Error al consultar el catálogo de estatus de usuario.", excepcion);
+            LOGGER.log(Level.SEVERE,
+                    "Error al consultar el catálogo de estatus de usuario.", excepcion);
             throw new BaseDatosException(
                     ConstantesMensajesSistema.ERROR_CARGAR_CATALOGOS, excepcion);
         }

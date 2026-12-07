@@ -6,7 +6,6 @@ package scme.dominio;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import nutricionalappfx.utilidades.Utilidades;
 import scme.dominio.contrato.IRecuperacionRepositorio;
 import scme.dominio.pojo.OperacionResultado;
 import scme.dominio.pojo.Usuario;
@@ -14,6 +13,7 @@ import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.modelo.excepciones.BaseDatosException;
 import scme.modelo.servicio.ServicioCorreo;
 import scme.utilidades.ConstantesMensajesSistema;
+import scme.utilidades.Utilidades;
 
 /**
  *

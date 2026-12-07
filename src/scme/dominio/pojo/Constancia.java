@@ -21,22 +21,11 @@ public class Constancia {
     private Timestamp fechaRevision;
     private int idInscripcion;
     private Integer idUsuarioRevisor;
+    private String nombreEstudiante;
+    private String correoEstudiante;
+    private String nombreCurso;
     
     public Constancia() {}
-
-    public Constancia(int idConstancia, String nombreArchivo, String rutaArchivo, 
-            Timestamp fechaCarga, String estatusValidacion, String comentarios, 
-            Timestamp fechaRevision, int idInscripcion, Integer idUsuarioRevisor) {
-        this.idConstancia = idConstancia;
-        this.nombreArchivo = nombreArchivo;
-        this.rutaArchivo = rutaArchivo;
-        this.fechaCarga = fechaCarga;
-        this.estatusValidacion = estatusValidacion;
-        this.comentarios = comentarios;
-        this.fechaRevision = fechaRevision;
-        this.idInscripcion = idInscripcion;
-        this.idUsuarioRevisor = idUsuarioRevisor;
-    }
 
     public int getIdConstancia() {
         return idConstancia;
@@ -109,6 +98,28 @@ public class Constancia {
     public void setIdUsuarioRevisor(Integer idUsuarioRevisor) {
         this.idUsuarioRevisor = idUsuarioRevisor;
     }
-    
-    
+
+    public String getNombreEstudiante() {
+        return nombreEstudiante;
+    }
+
+    public void setNombreEstudiante(String nombreEstudiante) {
+        this.nombreEstudiante = nombreEstudiante;
+    }
+
+    public String getCorreoEstudiante() {
+        return correoEstudiante;
+    }
+
+    public void setCorreoEstudiante(String correoEstudiante) {
+        this.correoEstudiante = correoEstudiante;
+    }
+
+    public String getNombreCurso() {
+        return nombreCurso;
+    }
+
+    public void setNombreCurso(String nombreCurso) {
+        this.nombreCurso = nombreCurso;
+    }
 }

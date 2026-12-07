@@ -6,6 +6,7 @@ package scme.dominio.contrato;
 
 import scme.dominio.pojo.DocumentoGenerado;
 import scme.dominio.pojo.OperacionResultado;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -13,5 +14,6 @@ import scme.dominio.pojo.OperacionResultado;
  */
 public interface IDocumentoGeneradoRepositorio {
     
-    OperacionResultado registrarDocumentoGenerado(DocumentoGenerado documento);
+    OperacionResultado registrarDocumentoGenerado(DocumentoGenerado documento)
+            throws BaseDatosException;
 }

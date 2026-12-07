@@ -17,21 +17,10 @@ public class DocumentoGenerado {
     private String nombreArchivo;
     private String rutaArchivo;
     private Timestamp fechaEmision;
-    private Integer idEstudiante;
+    private int idEstudiante;
     private int idUsuarioGenerador;
     
     public DocumentoGenerado() {}
-
-    public DocumentoGenerado(int idDocumento, String tipoOficio, String nombreArchivo, 
-            String rutaArchivo, Timestamp fechaEmision, Integer idEstudiante, int idUsuarioGenerador) {
-        this.idDocumento = idDocumento;
-        this.tipoOficio = tipoOficio;
-        this.nombreArchivo = nombreArchivo;
-        this.rutaArchivo = rutaArchivo;
-        this.fechaEmision = fechaEmision;
-        this.idEstudiante = idEstudiante;
-        this.idUsuarioGenerador = idUsuarioGenerador;
-    }
 
     public int getIdDocumento() {
         return idDocumento;
@@ -73,11 +62,11 @@ public class DocumentoGenerado {
         this.fechaEmision = fechaEmision;
     }
 
-    public Integer getIdEstudiante() {
+    public int getIdEstudiante() {
         return idEstudiante;
     }
 
-    public void setIdEstudiante(Integer idEstudiante) {
+    public void setIdEstudiante(int idEstudiante) {
         this.idEstudiante = idEstudiante;
     }
 

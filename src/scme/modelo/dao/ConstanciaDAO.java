@@ -8,6 +8,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -15,102 +16,126 @@ import java.util.logging.Logger;
 import scme.dominio.contrato.IConstanciaRepositorio;
 import scme.dominio.pojo.Constancia;
 import scme.dominio.pojo.OperacionResultado;
+import scme.dominio.pojo.enumeraciones.EstatusConstancia;
 import scme.modelo.ConexionBaseDatos;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  *
  * @author Maria Jose
  */
 public class ConstanciaDAO implements IConstanciaRepositorio {
+
     private static final Logger LOGGER = Logger.getLogger(ConstanciaDAO.class.getName());
-    private static final String ESTATUS_PENDIENTE = "Pendiente";
+    private static final int SIN_FILAS = 0;
+    private static final String LOG_ERROR_REGISTRO = "Error al registrar la constancia "
+            + "en la base de datos.";
+    private static final String LOG_ERROR_VALIDACION = "Error al validar la constancia "
+            + "en la base de datos.";
+    private static final String LOG_ERROR_CONSULTA = "Error al consultar las constancias.";
 
     @Override
-    public OperacionResultado registrarConstancia(Constancia constancia) {
-        
-        OperacionResultado resultado = new OperacionResultado(true, "Error al guardar la constancia, intente más tarde.");
-        
-        String consulta = "INSERT INTO constancias (nombreArchivo, rutaArchivo, fechaCarga, "
+    public OperacionResultado registrarConstancia(Constancia constancia) throws BaseDatosException {
+
+        OperacionResultado resultado = new OperacionResultado(true, ConstantesMensajesSistema.ERROR_REGISTRAR_CONSTANCIA);
+
+        String consultaConstancia = "INSERT INTO constancias (nombreArchivo, rutaArchivo, fechaCarga, "
                 + "estatusValidacion, idInscripcion) VALUES (?, ?, NOW(), ?, ?)";
 
-        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
-             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos(); 
+                PreparedStatement sentencia = conexion.prepareStatement(consultaConstancia)) {
 
             sentencia.setString(1, constancia.getNombreArchivo());
             sentencia.setString(2, constancia.getRutaArchivo());
-            sentencia.setString(3, ESTATUS_PENDIENTE);
+            sentencia.setString(3, EstatusConstancia.PENDIENTE.getDescripcion());
             sentencia.setInt(4, constancia.getIdInscripcion());
 
             int filasAfectadas = sentencia.executeUpdate();
-            if (filasAfectadas > 0) {
+            if (filasAfectadas > SIN_FILAS) {
                 resultado.setError(false);
-                resultado.setMensaje("Constancia enviada exitosamente.");
+                resultado.setMensaje(ConstantesMensajesSistema.CONSTANCIA_REGISTRADA);
             }
         } catch (SQLException ex) {
-            LOGGER.log(Level.SEVERE, "Error al registrar la constancia en la base de datos.",ex);
+            LOGGER.log(Level.SEVERE, LOG_ERROR_REGISTRO, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
         }
         return resultado;
     }
 
     @Override
-    public OperacionResultado validarConstancia(Constancia constancia) {
-        OperacionResultado resultado = new OperacionResultado(true, "Error de conexión a "
-                + "la base de datos, intente más tarde.");
-        
+    public OperacionResultado validarConstancia(Constancia constancia) throws BaseDatosException {
+
+        OperacionResultado resultado = new OperacionResultado(true, ConstantesMensajesSistema.ERROR_VALIDAR_CONSTANCIA);
+
         String consulta = "UPDATE constancias SET estatusValidacion = ?, comentarios = ?, "
                 + "fechaRevision = NOW(), idUsuarioRevisor = ? WHERE idConstancia = ?";
 
-        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
-             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos(); 
+                PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
 
             sentencia.setString(1, constancia.getEstatusValidacion());
-            sentencia.setString(2, constancia.getComentarios());
+            if (constancia.getComentarios() != null) {
+                sentencia.setString(2, constancia.getComentarios());
+            } else {
+                sentencia.setNull(2, Types.VARCHAR);
+            }
+
             sentencia.setInt(3, constancia.getIdUsuarioRevisor());
             sentencia.setInt(4, constancia.getIdConstancia());
 
             int filasAfectadas = sentencia.executeUpdate();
-            if (filasAfectadas > 0) {
+            if (filasAfectadas > SIN_FILAS) {
                 resultado.setError(false);
-                resultado.setMensaje("Dictamen de constancia registrado correctamente.");
+                resultado.setMensaje(ConstantesMensajesSistema.CONSTANCIA_VALIDADA);
             }
         } catch (SQLException ex) {
-            LOGGER.log(Level.SEVERE,"Error al validar la constancia en la base de datos.",ex);
+            LOGGER.log(Level.SEVERE, LOG_ERROR_VALIDACION, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
         }
         return resultado;
     }
 
     @Override
-    public List<Constancia> obtenerConstanciasPendientes() {
-        List<Constancia> constancias = new ArrayList<>();
-        String consulta = "SELECT idConstancia, nombreArchivo, rutaArchivo, "
-                + "fechaCarga, estatusValidacion, comentarios, fechaRevision, "
-                + "idInscripcion, idUsuarioRevisor "
-                + "FROM constancias WHERE estatusValidacion = ?";
+    public List<Constancia> obtenerConstanciasPorEstatus(String estatus) throws BaseDatosException {
 
-        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
-             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            sentencia.setString(1, ESTATUS_PENDIENTE);
-            
+        List<Constancia> constanciasPorEstatus = new ArrayList<>();
+
+        String consultaConstancias = "SELECT c.idConstancia, c.nombreArchivo, c.rutaArchivo, "
+                + "c.fechaCarga, c.estatusValidacion, c.comentarios, c.fechaRevision, "
+                + "c.idInscripcion, c.idUsuarioRevisor, CONCAT(u.nombre, ' ', u.apellidoPaterno, ' ', "
+                + "IFNULL(u.apellidoMaterno, ' ')) AS nombreEstudiante, u.correo AS correoEstudiante, "
+                + "cur.nombreCurso FROM constancias c "
+                + "INNER JOIN inscripciones i ON c.idInscripcion = i.idInscripcion "
+                + "INNER JOIN estudiantes e ON i.idEstudiante = e.idEstudiante "
+                + "INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
+                + "INNER JOIN cursos cur ON i.idCurso = cur.idCurso "
+                + "WHERE c.estatusValidacion = ? ORDER BY c.fechaCarga DESC";
+
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos(); 
+                PreparedStatement sentencia = conexion.prepareStatement(consultaConstancias)) {
+
+            sentencia.setString(1, estatus);
             try (ResultSet resultados = sentencia.executeQuery()) {
-                while (resultados.next()) {constancias.add(mapearConstancia(resultados));
+                while (resultados.next()) {
+                    constanciasPorEstatus.add(mapearConstancia(resultados));
                 }
             }
         } catch (SQLException ex) {
-            LOGGER.log(Level.SEVERE,
-                    "Error al consultar las constancias pendientes.",ex);
+            LOGGER.log(Level.SEVERE, LOG_ERROR_CONSULTA, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
         }
-        return constancias;
+        return constanciasPorEstatus;
     }
 
-    private Constancia mapearConstancia(ResultSet resultados)
-            throws SQLException {
+    private Constancia mapearConstancia(ResultSet resultados) throws SQLException {
+
         Constancia constancia = new Constancia();
         constancia.setIdConstancia(resultados.getInt("idConstancia"));
         constancia.setNombreArchivo(resultados.getString("nombreArchivo"));
         constancia.setRutaArchivo(resultados.getString("rutaArchivo"));
         constancia.setFechaCarga(resultados.getTimestamp("fechaCarga"));
-        constancia.setEstatusValidacion(
-                resultados.getString("estatusValidacion"));
+        constancia.setEstatusValidacion(resultados.getString("estatusValidacion"));
         constancia.setComentarios(resultados.getString("comentarios"));
         constancia.setFechaRevision(resultados.getTimestamp("fechaRevision"));
         constancia.setIdInscripcion(resultados.getInt("idInscripcion"));
@@ -118,6 +143,39 @@ public class ConstanciaDAO implements IConstanciaRepositorio {
         if (!resultados.wasNull()) {
             constancia.setIdUsuarioRevisor(idRevisor);
         }
+        constancia.setNombreEstudiante(resultados.getString("nombreEstudiante").trim());
+        constancia.setCorreoEstudiante(resultados.getString("correoEstudiante"));
+        constancia.setNombreCurso(resultados.getString("nombreCurso"));
         return constancia;
+    }
+
+    @Override
+    public List<Constancia> obtenerTodasLasConstancias() throws BaseDatosException {
+        
+        List<Constancia> constancias = new ArrayList<>();
+
+        String consultaConstanciasTodas = "SELECT c.idConstancia, c.nombreArchivo, c.rutaArchivo, "
+                + "c.fechaCarga, c.estatusValidacion, c.comentarios, c.fechaRevision, "
+                + "c.idInscripcion, c.idUsuarioRevisor, CONCAT(u.nombre, ' ', u.apellidoPaterno, ' ', "
+                + "IFNULL(u.apellidoMaterno, ' ')) AS nombreEstudiante, u.correo AS correoEstudiante, "
+                + "cur.nombreCurso FROM constancias c "
+                + "INNER JOIN inscripciones i ON c.idInscripcion = i.idInscripcion "
+                + "INNER JOIN estudiantes e ON i.idEstudiante = e.idEstudiante "
+                + "INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
+                + "INNER JOIN cursos cur ON i.idCurso = cur.idCurso "
+                + "ORDER BY c.fechaCarga DESC";
+
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos(); 
+                PreparedStatement sentencia = conexion.prepareStatement(consultaConstanciasTodas);
+                ResultSet resultados = sentencia.executeQuery()) {
+
+                while (resultados.next()) {
+                    constancias.add(mapearConstancia(resultados));
+                }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, LOG_ERROR_CONSULTA, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
+        }
+        return constancias;
     }
 }

@@ -7,6 +7,7 @@ package scme.dominio.contrato;
 import java.util.List;
 import scme.dominio.pojo.Constancia;
 import scme.dominio.pojo.OperacionResultado;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -14,9 +15,12 @@ import scme.dominio.pojo.OperacionResultado;
  */
 public interface IConstanciaRepositorio {
     
-    OperacionResultado registrarConstancia(Constancia constancia);
+    OperacionResultado registrarConstancia(Constancia constancia) throws BaseDatosException;
+;
     
-    OperacionResultado validarConstancia(Constancia constancia);
+    OperacionResultado validarConstancia(Constancia constancia) throws BaseDatosException;
     
-    List<Constancia> obtenerConstanciasPendientes();
+    List<Constancia> obtenerConstanciasPorEstatus(String estatus) throws BaseDatosException;
+    
+    List<Constancia> obtenerTodasLasConstancias() throws BaseDatosException;
 }

@@ -18,18 +18,10 @@ public class Inscripcion {
     private String estatus;
     private int idEstudiante;
     private int idCurso;
+    private String matriculaEstudiante;
+    private String nombreEstudiante;
     
     public Inscripcion() {}
-
-    public Inscripcion(int idInscripcion, Timestamp fechaInscripcion, Double calificacionFinal, 
-            String estatus, int idEstudiante, int idCurso) {
-        this.idInscripcion = idInscripcion;
-        this.fechaInscripcion = fechaInscripcion;
-        this.calificacionFinal = calificacionFinal;
-        this.estatus = estatus;
-        this.idEstudiante = idEstudiante;
-        this.idCurso = idCurso;
-    }
 
     public int getIdInscripcion() {
         return idInscripcion;
@@ -78,5 +70,20 @@ public class Inscripcion {
     public void setIdCurso(int idCurso) {
         this.idCurso = idCurso;
     }
-    
+
+    public String getMatriculaEstudiante() {
+        return matriculaEstudiante;
+    }
+
+    public void setMatriculaEstudiante(String matriculaEstudiante) {
+        this.matriculaEstudiante = matriculaEstudiante;
+    }
+
+    public String getNombreEstudiante() {
+        return nombreEstudiante;
+    }
+
+    public void setNombreEstudiante(String nombreEstudiante) {
+        this.nombreEstudiante = nombreEstudiante;
+    }
 }

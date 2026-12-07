@@ -207,6 +207,37 @@ public final class ConstantesMensajesSistema {
     
     public static final String ERROR_REGISTRAR_ASISTENCIA = "No se pudo completar el registro "
             + "de la asistencia, inténtelo más tarde.";
+    
+    public static final String VERIFICANDO_Y_ENVIANDO_CODIGO = "";
+    public static final String ERROR_INESPERADO_SERVIDOR = "";
+    public static final String TITULO_CONTRASENA_ACTUALIZADA = "";
+    public static final String ERROR_CARGAR_INICIO_SESION = "";
+    public static final String FECHA_INICIO_ASIGNACION_INVALIDA = "";
+    public static final String CORREO_FORMATO_INVALIDO = "";
+    public static final String CUPO_TUTORADOS_INVALIDO = "";
+    
+    public static final String CONSTANCIA_REGISTRADA = "La constancia se ha enviado correctamente.";
+    
+    public static final String ERROR_REGISTRAR_CONSTANCIA = "No se pudo guardar la constancia, "
+            + "inténtelo más tarde.";
+    
+    public static final String CONSTANCIA_VALIDADA = "El dictamen de la constancia se ha "
+            + "registrado correctamente.";
+    
+    public static final String ERROR_VALIDAR_CONSTANCIA = "No se pudo registrar el dictamen "
+            + "de la constancia, inténtelo más tarde.";
+    
+    public static final String CALIFICACION_ASIGNADA = "La calificación final se guardó "
+            + "exitosamente.";
+    
+    public static final String ERROR_ASIGNAR_CALIFICACION = "No se pudo guardar la calificación final, "
+            + "por favor inténtelo más tarde.";
+    
+    public static final String DOCUMENTO_REGISTRADO = "El documento generado se ha registrado "
+            + "correctamente.";
+    
+    public static final String ERROR_REGISTRAR_DOCUMENTO = "No se pudo registrar el documento "
+            + "generado, inténtelo nuevamente.";
     private ConstantesMensajesSistema() {
     }
 }

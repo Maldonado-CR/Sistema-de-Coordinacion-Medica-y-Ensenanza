@@ -21,7 +21,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
-import nutricionalappfx.utilidades.Utilidades;
 import scme.SCME;
 import scme.dominio.AutenticacionDM;
 import scme.dominio.pojo.Autenticacion;
@@ -30,6 +29,7 @@ import scme.dominio.pojo.enumeraciones.Rol;
 import scme.modelo.dao.AutenticacionDAO;
 import scme.modelo.excepciones.BaseDatosException;
 import scme.utilidades.ConstantesMensajesSistema;
+import scme.utilidades.Utilidades;
 
 /**
  * FXML Controller class

@@ -23,11 +23,13 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import nutricionalappfx.utilidades.Utilidades;
 import scme.SCME;
 import scme.dominio.RecuperacionContrasenaDM;
 import scme.dominio.pojo.OperacionResultado;
 import scme.modelo.dao.RecuperacionContraseniaDAO;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
+import scme.utilidades.Utilidades;
 
 /**
  * FXML Controller class
@@ -36,7 +38,18 @@ import scme.modelo.dao.RecuperacionContraseniaDAO;
  */
 public class FXMLRecuperarContrasenaController implements Initializable {
     
-    private static final Logger BITACORA = Logger.getLogger(FXMLRecuperarContrasenaController.class.getName());
+    private static final Logger BITACORA = Logger.getLogger(
+            FXMLRecuperarContrasenaController.class.getName());
+
+    private static final String CADENA_VACIA = "";
+    private static final String COLOR_INFO_HEX = "#2563EB";
+    private static final String COLOR_ERROR_HEX = "#DC2626";
+    private static final String COLOR_EXITO_HEX = "#16A34A";
+    private static final String PREFIJO_ESTILO_TEXTO = "-fx-text-fill: ";
+    private static final String SUFIJO_ESTILO_TEXTO = ";";
+
+    private static final String RUTA_INICIO_SESION = "vista/FXMLIniciarSesion.fxml";
+    private static final String TITULO_INICIO_SESION = "SCME - Iniciar Sesión";
 
     @FXML
     private TextField tfCorreo;
@@ -58,41 +71,44 @@ public class FXMLRecuperarContrasenaController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         recuperacionDM = new RecuperacionContrasenaDM(new RecuperacionContraseniaDAO());
-        lbMensaje.setText("");
+        lbMensaje.setText(CADENA_VACIA);
     }
 
     @FXML
-    private void handleBotonEnviarCodigo(ActionEvent event) {
+    private void handleBotonEnviarCodigo(ActionEvent evento) {
         String correo = tfCorreo.getText().trim();
 
         btnEnviarCodigo.setDisable(true);
-        mostrarMensaje("Verificando cuenta y enviando código...", "#2563EB");
+        mostrarMensaje(ConstantesMensajesSistema.VERIFICANDO_Y_ENVIANDO_CODIGO, COLOR_INFO_HEX);
 
         Task<OperacionResultado> tareaEnvio = new Task<OperacionResultado>() {
             @Override
-            protected OperacionResultado call() {
+            protected OperacionResultado call() throws BaseDatosException {
                 return recuperacionDM.solicitarCodigoRecuperacion(correo);
             }
         };
 
-        tareaEnvio.setOnSucceeded(e -> {
+        tareaEnvio.setOnSucceeded(eventoExito -> {
             btnEnviarCodigo.setDisable(false);
             OperacionResultado resultado = tareaEnvio.getValue();
 
             if (resultado.isError()) {
-                mostrarMensaje(resultado.getMensaje(), "#DC2626");
+                mostrarMensaje(resultado.getMensaje(), COLOR_ERROR_HEX);
             } else {
-                mostrarMensaje(resultado.getMensaje(), "#16A34A");
+                mostrarMensaje(resultado.getMensaje(), COLOR_EXITO_HEX);
                 vbPasoRestablecer.setDisable(false);
                 tfCodigo.requestFocus();
             }
         });
 
-        tareaEnvio.setOnFailed(e -> {
+        tareaEnvio.setOnFailed(eventoFallo -> {
             btnEnviarCodigo.setDisable(false);
             Throwable error = tareaEnvio.getException();
             BITACORA.log(Level.SEVERE, "Error al procesar solicitud de recuperación.", error);
-            mostrarMensaje(error != null ? error.getMessage() : "Error inesperado en el servidor.", "#DC2626");
+            String mensajeError = (error != null && error.getMessage() != null)
+                    ? error.getMessage()
+                    : ConstantesMensajesSistema.ERROR_INESPERADO_SERVIDOR;
+            mostrarMensaje(mensajeError, COLOR_ERROR_HEX);
         });
 
         Thread hiloEnvio = new Thread(tareaEnvio);
@@ -101,7 +117,7 @@ public class FXMLRecuperarContrasenaController implements Initializable {
     }
 
     @FXML
-    private void handleBotonRestablecer(ActionEvent event) {
+    private void handleBotonRestablecer(ActionEvent evento) {
         String codigo = tfCodigo.getText();
         String nuevaPassword = pfNuevaPassword.getText();
         String confirmarPassword = pfConfirmarPassword.getText();
@@ -111,48 +127,51 @@ public class FXMLRecuperarContrasenaController implements Initializable {
                     codigo, nuevaPassword, confirmarPassword);
 
             if (resultado.isError()) {
-                mostrarMensaje(resultado.getMensaje(), "#DC2626");
-                return;
+                mostrarMensaje(resultado.getMensaje(), COLOR_ERROR_HEX);
+            } else {
+                Utilidades.mostrarAlertaSimple(
+                        ConstantesMensajesSistema.TITULO_CONTRASENA_ACTUALIZADA,
+                        resultado.getMensaje(),
+                        Alert.AlertType.INFORMATION);
+                volverAInicioSesion();
             }
-
-            Utilidades.mostrarAlertaSimple("Contraseña Actualizada",
-                    resultado.getMensaje(), Alert.AlertType.INFORMATION);
-            volverAInicioSesion();
-
-        } catch (RuntimeException e) {
-            BITACORA.log(Level.SEVERE, "Error al restablecer la contraseña.", e);
-            Utilidades.mostrarAlertaSimple("Error de Servidor",
-                    e.getMessage(), Alert.AlertType.ERROR);
+        } catch (BaseDatosException excepcion) {
+            BITACORA.log(Level.SEVERE, "Error al restablecer la contraseña.", excepcion);
+            Utilidades.mostrarAlertaSimple(
+                    ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR,
+                    excepcion.getMessage(),
+                    Alert.AlertType.ERROR);
         }
     }
 
     @FXML
-    private void handleVolverInicioSesion(ActionEvent event) {
+    private void handleVolverInicioSesion(ActionEvent evento) {
         volverAInicioSesion();
     }
 
     private void volverAInicioSesion() {
         try {
             Stage escenario = (Stage) tfCorreo.getScene().getWindow();
-            FXMLLoader loader = new FXMLLoader(SCME.class.getResource("vista/FXMLIniciarSesion.fxml"));
-            Parent vista = loader.load();
+            FXMLLoader cargador = new FXMLLoader(SCME.class.getResource(RUTA_INICIO_SESION));
+            Parent vista = cargador.load();
 
             Scene escena = new Scene(vista);
             escenario.setScene(escena);
-            escenario.setTitle("SCME - Iniciar Sesión");
+            escenario.setTitle(TITULO_INICIO_SESION);
             escenario.centerOnScreen();
             escenario.show();
-        } catch (IOException e) {
-            BITACORA.log(Level.SEVERE, "No se pudo regresar a la vista de inicio de sesión.", e);
-            Utilidades.mostrarAlertaSimple("Error de Navegación",
-                    "No se pudo cargar la pantalla de inicio de sesión.", Alert.AlertType.ERROR);
+        } catch (IOException excepcion) {
+            BITACORA.log(Level.SEVERE,
+                    "No se pudo regresar a la vista de inicio de sesión.", excepcion);
+            Utilidades.mostrarAlertaSimple(
+                    ConstantesMensajesSistema.TITULO_ERROR_NAVEGACION,
+                    ConstantesMensajesSistema.ERROR_CARGAR_INICIO_SESION,
+                    Alert.AlertType.ERROR);
         }
     }
 
     private void mostrarMensaje(String texto, String colorHex) {
         lbMensaje.setText(texto);
-        lbMensaje.setStyle("-fx-text-fill: " + colorHex + ";");
+        lbMensaje.setStyle(PREFIJO_ESTILO_TEXTO + colorHex + SUFIJO_ESTILO_TEXTO);
     }
-  
-    
 }

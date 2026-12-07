@@ -7,6 +7,7 @@ package scme.dominio.contrato;
 import java.util.List;
 import scme.dominio.pojo.Inscripcion;
 import scme.dominio.pojo.OperacionResultado;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -14,7 +15,8 @@ import scme.dominio.pojo.OperacionResultado;
  */
 public interface IInscripcionRepositorio {
     
-    OperacionResultado asignarCalificacion(int idInscripcion, Double calificacionFinal);
+    OperacionResultado asignarCalificacion(int idInscripcion, Double calificacionFinal, String estatus)
+            throws BaseDatosException;
     
-    List<Inscripcion> obtenerInscripcionesPorCurso(int idCurso);
+    List<Inscripcion> obtenerInscripcionesPorCurso(int idCurso) throws BaseDatosException;
 }
