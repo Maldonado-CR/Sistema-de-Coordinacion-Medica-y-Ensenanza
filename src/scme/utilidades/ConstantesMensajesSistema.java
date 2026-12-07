@@ -202,6 +202,30 @@ public final class ConstantesMensajesSistema {
     
     public static final String ERROR_ASIGNAR_TUTOR = "No se pudo completar la asignación del tutor. "
             + "Inténtelo más tarde.";
+    
+    public static final String VERIFICANDO_Y_ENVIANDO_CODIGO = "Verificando cuenta y "
+            + "enviando código...";
+
+    public static final String ERROR_INESPERADO_SERVIDOR = "Error inesperado en el "
+            + "servidor.";
+
+    public static final String TITULO_CONTRASENA_ACTUALIZADA = "Contraseña Actualizada";
+
+    public static final String ERROR_CARGAR_INICIO_SESION = "No se pudo cargar la "
+            + "pantalla de inicio de sesión.";
+    
+    public static final String FECHA_INICIO_ASIGNACION_INVALIDA = "La fecha de inicio "
+            + "de la asignación no tiene un formato válido (AAAA-MM-DD).";
+    
+    public static final String CORREO_FORMATO_INVALIDO = "El formato del correo "
+            + "electrónico no es válido.";
+
+    public static final String CUPO_TUTORADOS_INVALIDO = "El cupo de tutorados debe "
+            + "estar entre 1 y 20 estudiantes.";
+
+    public static final String CRITERIO_BUSQUEDA_PERSONAL_VACIO = "Ingrese un nombre "
+            + "o correo electrónico para buscar al personal.";
+
     private ConstantesMensajesSistema() {
     }
 }
