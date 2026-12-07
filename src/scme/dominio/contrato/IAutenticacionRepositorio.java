@@ -5,7 +5,6 @@
 package scme.dominio.contrato;
 
 import scme.dominio.pojo.Usuario;
-import scme.dominio.pojo.UsuarioEstatus;
 import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.modelo.excepciones.BaseDatosException;
 

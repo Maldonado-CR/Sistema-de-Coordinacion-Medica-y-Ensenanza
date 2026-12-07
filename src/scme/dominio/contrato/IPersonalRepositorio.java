@@ -6,7 +6,7 @@ package scme.dominio.contrato;
 
 import java.util.List;
 import scme.dominio.pojo.Personal;
-import scme.dominio.pojo.UsuarioEstatus;
+import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.dominio.pojo.enumeraciones.Rol;
 import scme.modelo.excepciones.BaseDatosException;
 
@@ -23,7 +23,7 @@ public interface IPersonalRepositorio {
     /**
      * Obtiene el catálogo de estados operativos de cuenta de usuario.
      */
-    public List<UsuarioEstatus> obtenerEstatusUsuario()throws BaseDatosException;
+    public List<EstatusUsuarioEnum> obtenerEstatusUsuario()throws BaseDatosException;
 
     /**
      * Verifica si un correo electrónico ya está registrado en otro usuario.

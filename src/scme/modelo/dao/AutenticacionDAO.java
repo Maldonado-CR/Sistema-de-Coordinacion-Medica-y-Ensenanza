@@ -12,7 +12,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import scme.dominio.contrato.IAutenticacionRepositorio;
 import scme.dominio.pojo.Usuario;
-import scme.dominio.pojo.UsuarioEstatus;
 import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.modelo.ConexionBaseDatos;
 import scme.modelo.excepciones.BaseDatosException;
