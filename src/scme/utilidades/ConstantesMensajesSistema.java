@@ -446,7 +446,7 @@ public static final String ESTUDIANTE_SIN_AREA_VIGENTE = "El estudiante seleccio
             "Primero genere la vista previa del reporte antes de exportar.";
     public static final String ERROR_EXPORTAR_PDF =
             "No se pudo generar o exportar el archivo PDF.";
-    
-    private ConstantesMensajesSistema() {
-    }
+    public static final String GUARDIA_NO_CONCLUIDA_PARA_ESTATUS = "No es posible marcar "
+            + "una guardia clínica como Completada o Inasistencia antes de que llegue su "
+            + "fecha y hora de término.";
 }

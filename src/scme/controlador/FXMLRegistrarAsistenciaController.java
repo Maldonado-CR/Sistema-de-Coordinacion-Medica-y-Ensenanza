@@ -91,7 +91,6 @@ private static final Logger LOGGER = Logger.getLogger(
         relojTimeline.setCycleCount(Animation.INDEFINITE);
         relojTimeline.play();
     }
-t
     private void actualizarEtiquetaReloj(DateTimeFormatter formateador) {
         lblRelojServidor.setText(LocalDateTime.now().format(formateador));
     }

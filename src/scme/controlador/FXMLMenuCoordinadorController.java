@@ -50,7 +50,7 @@ public class FXMLMenuCoordinadorController implements Initializable {
     }
 
     private void handleBotonConsultarPersonal(ActionEvent evento) {
-        mostrarAvisoModuloNoHabilitado("Consultar Personal (SCME-CU04)");
+        abrirVentanaModulo("/scme/vista/FXMLConsultarPersonal.fxml","Consultar Personal (SCME-CU04)");
     }
 
     @FXML
@@ -72,7 +72,7 @@ public class FXMLMenuCoordinadorController implements Initializable {
     }
 
     private void handleBotonConsultarConstancias(ActionEvent evento) {
-        mostrarAvisoModuloNoHabilitado("Consultar Constancias (SCME-CU21)");
+        abrirVentanaModulo("/scme/vista/FXMLConsultarConstancias.fxml","Consultar Constancias (SCME-CU21)");
     }
 
     @FXML

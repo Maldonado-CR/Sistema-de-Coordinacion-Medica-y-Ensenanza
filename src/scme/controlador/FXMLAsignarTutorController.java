@@ -72,10 +72,10 @@ public class FXMLAsignarTutorController implements Initializable {
         asignacionTutorDM = new AsignacionTutorDM(new AsignacionTutorDAO());
         estudianteDM = new EstudianteDM(new EstudianteDAO());
         personalDM = new PersonalDM(new PersonalDAO());
-        cargarCatalogos();
+        //cargarCatalogos();
     }
 
-    private void cargarCatalogos() {
+    /*private void cargarCatalogos() {
         try {
             List<Estudiante> estudiantes =
                     estudianteDM.obtenerEstudiantesActivos();
@@ -93,6 +93,7 @@ public class FXMLAsignarTutorController implements Initializable {
                     Alert.AlertType.ERROR);
         }
     }
+*/
 
     @FXML
     private void manejarBotonConfirmarAsignacion(ActionEvent evento) {

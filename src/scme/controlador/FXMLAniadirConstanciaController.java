@@ -78,10 +78,10 @@ public class FXMLAniadirConstanciaController implements Initializable {
      */
     public void inicializarUsuario(Usuario usuario) {
         this.usuarioSesion = usuario;
-        cargarCursosInscritos();
+        //cargarCursosInscritos();
     }
 
-    private void cargarCursosInscritos() {
+    /*private void cargarCursosInscritos() {
         if (usuarioSesion != null) {
             try {
                 List<Inscripcion> inscripciones =
@@ -100,6 +100,7 @@ public class FXMLAniadirConstanciaController implements Initializable {
             }
         }
     }
+*/
 
     @FXML
     private void manejarBotonExaminar(ActionEvent evento) {

@@ -4,6 +4,9 @@
  */
 package scme.dominio;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import scme.dominio.pojo.Estudiante;
 import scme.dominio.pojo.Guardia;
@@ -22,7 +25,14 @@ public class GuardiaDM {
     private static final int ID_INVALIDO = 0;
     private static final int HORAS_MINIMAS_VALIDAS = 1;
     private static final int SIN_GUARDIA_EXCLUIR = 0;
+
+    private static final String PATRON_FECHA_HORA_SQL = "yyyy-MM-dd HH:mm:ss";
+    private static final String ESTATUS_COMPLETADA = "Completada";
+    private static final String ESTATUS_INASISTENCIA = "Inasistencia";
     private static final String ESTATUS_CANCELADA = "Cancelada";
+
+    private static final DateTimeFormatter FORMATEADOR_SQL =
+            DateTimeFormatter.ofPattern(PATRON_FECHA_HORA_SQL);
 
     private final GuardiaDAO guardiaDAO;
 
@@ -87,7 +97,13 @@ public class GuardiaDM {
             return crearResultado(true, ConstantesMensajesSistema.ESTATUS_GUARDIA_OBLIGATORIO);
         }
 
-        if (!ESTATUS_CANCELADA.equalsIgnoreCase(guardia.getEstatus().trim())) {
+        String estatusLimpio = guardia.getEstatus().trim();
+        if (esEstatusDeCierre(estatusLimpio) && !haConcluidoGuardia(guardia.getFechaFin())) {
+            return crearResultado(true,
+                    ConstantesMensajesSistema.GUARDIA_NO_CONCLUIDA_PARA_ESTATUS);
+        }
+
+        if (!ESTATUS_CANCELADA.equalsIgnoreCase(estatusLimpio)) {
             boolean existeEmpalme = guardiaDAO.existeEmpalmeGuardia(
                     guardia.getIdEstudiante(),
                     guardia.getFechaInicio(),
@@ -104,6 +120,22 @@ public class GuardiaDM {
         }
 
         return crearResultado(false, ConstantesMensajesSistema.GUARDIA_MODIFICADA_EXITO);
+    }
+
+    private boolean esEstatusDeCierre(String estatus) {
+        return ESTATUS_COMPLETADA.equalsIgnoreCase(estatus)
+                || ESTATUS_INASISTENCIA.equalsIgnoreCase(estatus);
+    }
+
+    private boolean haConcluidoGuardia(String fechaFinSql) {
+        boolean concluida = false;
+        try {
+            LocalDateTime fechaHoraFin = LocalDateTime.parse(fechaFinSql.trim(), FORMATEADOR_SQL);
+            concluida = !fechaHoraFin.isAfter(LocalDateTime.now());
+        } catch (DateTimeParseException excepcion) {
+            concluida = false;
+        }
+        return concluida;
     }
 
     private OperacionResultado validarDatosBaseGuardia(Guardia guardia) {

@@ -4,19 +4,33 @@
  */
 package scme.controlador;
 
+import java.awt.Desktop;
+import java.io.File;
+import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
 import java.util.logging.Logger;
+import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
+import javafx.stage.Stage;
 import scme.dominio.ConstanciaDM;
+import scme.dominio.contrato.IConstanciaRepositorio;
 import scme.dominio.pojo.Constancia;
+import scme.dominio.pojo.OperacionResultado;
 import scme.dominio.pojo.Usuario;
+import scme.dominio.pojo.enumeraciones.EstatusConstancia;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
+import scme.utilidades.Utilidades;
 
 /**
  * FXML Controller class
@@ -60,8 +74,8 @@ public class FXMLValidarConstanciasController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        constanciaDM = new ConstanciaDM(new ConstanciaDAO());
-        cargarConstanciasPendientes();
+        constanciaDM = new ConstanciaDM((IConstanciaRepositorio) new ConstanciaDAO());
+        //cargarConstanciasPendientes();
     }
 
     /**
@@ -73,7 +87,7 @@ public class FXMLValidarConstanciasController implements Initializable {
         this.usuarioSesion = usuario;
     }
 
-    private void cargarConstanciasPendientes() {
+    /*private void cargarConstanciasPendientes() {
         try {
             List<Constancia> pendientes =
                     constanciaDM.obtenerConstanciasPendientes();
@@ -90,7 +104,7 @@ public class FXMLValidarConstanciasController implements Initializable {
                     Alert.AlertType.ERROR);
         }
     }
-
+*/
     @FXML
     private void manejarSeleccionConstancia(ActionEvent evento) {
         Constancia seleccionada = cmbConstanciaPendiente.getValue();
@@ -143,7 +157,7 @@ public class FXMLValidarConstanciasController implements Initializable {
 
     @FXML
     private void manejarBotonAprobar(ActionEvent evento) {
-        procesarDictamen(EstatusConstancia.APROBADA);
+        //procesarDictamen(EstatusConstancia.APROBADA);
     }
 
     @FXML
@@ -154,11 +168,11 @@ public class FXMLValidarConstanciasController implements Initializable {
                     ConstantesMensajesSistema.MOTIVO_RECHAZO_OBLIGATORIO,
                     Alert.AlertType.WARNING);
         } else {
-            procesarDictamen(EstatusConstancia.RECHAZADA);
+            //SprocesarDictamen(EstatusConstancia.RECHAZADA);
         }
     }
 
-    private void procesarDictamen(EstatusConstancia estatus) {
+    /*private void procesarDictamen(EstatusConstancia estatus) {
         Constancia seleccionada = cmbConstanciaPendiente.getValue();
         if (seleccionada == null) {
             Utilidades.mostrarAlertaSimple(
@@ -200,7 +214,7 @@ public class FXMLValidarConstanciasController implements Initializable {
                         Alert.AlertType.ERROR);
             }
         }
-    }
+    }*/
 
     @FXML
     private void manejarBotonCancelar(ActionEvent evento) {
