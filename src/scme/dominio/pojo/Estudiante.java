@@ -4,6 +4,8 @@
  */
 package scme.dominio.pojo;
 
+import java.util.Date;
+
 /**
  *
  * @author cinth
@@ -20,25 +22,12 @@ public class Estudiante {
     private int idTipoEstudiante;
     private String tipoEstudiante;
     private String correo;
-    private int idArea;
-    private String nombreArea;
+    private Date fechaIngreso;
+    private Date fechaEgreso;
+    private int idEstatus;
+    private String motivoBaja;
 
     public Estudiante() {
-    }
-
-    public Estudiante(int idEstudiante, int idUsuario, String matricula, String nombre, String apellidoPaterno, String apellidoMaterno, String institucionProcedencia, int idTipoEstudiante, String tipoEstudiante, String correo, int idArea, String nombreArea) {
-        this.idEstudiante = idEstudiante;
-        this.idUsuario = idUsuario;
-        this.matricula = matricula;
-        this.nombre = nombre;
-        this.apellidoPaterno = apellidoPaterno;
-        this.apellidoMaterno = apellidoMaterno;
-        this.institucionProcedencia = institucionProcedencia;
-        this.idTipoEstudiante = idTipoEstudiante;
-        this.tipoEstudiante = tipoEstudiante;
-        this.correo = correo;
-        this.idArea = idArea;
-        this.nombreArea = nombreArea;
     }
 
     public int getIdEstudiante() {
@@ -121,22 +110,38 @@ public class Estudiante {
         this.correo = correo;
     }
 
-    public int getIdArea() {
-        return idArea;
+    public Date getFechaIngreso() {
+        return fechaIngreso;
     }
 
-    public void setIdArea(int idArea) {
-        this.idArea = idArea;
+    public void setFechaIngreso(Date fechaIngreso) {
+        this.fechaIngreso = fechaIngreso;
     }
 
-    public String getNombreArea() {
-        return nombreArea;
+    public Date getFechaEgreso() {
+        return fechaEgreso;
     }
 
-    public void setNombreArea(String nombreArea) {
-        this.nombreArea = nombreArea;
+    public void setFechaEgreso(Date fechaEgreso) {
+        this.fechaEgreso = fechaEgreso;
     }
-    
+
+    public int getIdEstatus() {
+        return idEstatus;
+    }
+
+    public void setIdEstatus(int idEstatus) {
+        this.idEstatus = idEstatus;
+    }
+
+    public String getMotivoBaja() {
+        return motivoBaja;
+    }
+
+    public void setMotivoBaja(String motivoBaja) {
+        this.motivoBaja = motivoBaja;
+    }
+
     @Override
     public String toString() {
         String materno = (apellidoMaterno != null) ? " " + apellidoMaterno : "";

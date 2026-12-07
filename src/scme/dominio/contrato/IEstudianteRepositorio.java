@@ -6,6 +6,8 @@ package scme.dominio.contrato;
 
 import scme.dominio.pojo.Estudiante;
 import scme.dominio.pojo.OperacionResultado;
+import scme.dominio.pojo.Usuario;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -13,9 +15,10 @@ import scme.dominio.pojo.OperacionResultado;
  */
 public interface IEstudianteRepositorio {
     
-    OperacionResultado registrarEstudiante(Estudiante estudiante);
+    OperacionResultado registrarEstudiante(Usuario usuario, Estudiante estudiante, 
+            String password) throws BaseDatosException;
     
-    OperacionResultado modificarEstudiante(Estudiante estudiante);
+    boolean existeMatricula(String matricula) throws BaseDatosException;
     
-    Estudiante obtenerEstudiantePorMatricula(String matricula);
+    boolean existeCorreo(String correo) throws BaseDatosException;
 }
