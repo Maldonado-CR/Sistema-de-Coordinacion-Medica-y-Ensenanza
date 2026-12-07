@@ -26,7 +26,10 @@ import scme.SCME;
 import scme.dominio.AutenticacionDM;
 import scme.dominio.pojo.Autenticacion;
 import scme.dominio.pojo.Usuario;
+import scme.dominio.pojo.enumeraciones.Rol;
 import scme.modelo.dao.AutenticacionDAO;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  * FXML Controller class
@@ -35,7 +38,22 @@ import scme.modelo.dao.AutenticacionDAO;
  */
 public class FXMLIniciarSesionController implements Initializable {
     
-    private static final Logger BITACORA = Logger.getLogger(FXMLIniciarSesionController.class.getName());
+    private static final Logger BITACORA = Logger.getLogger(
+            FXMLIniciarSesionController.class.getName());
+
+    private static final String CADENA_VACIA = "";
+    private static final String ESTILO_TEXTO_ERROR = "-fx-text-fill: #DC2626;";
+
+    private static final String RUTA_MENU_ESTUDIANTE = "vista/FXMLMenuEstudiante.fxml";
+    private static final String TITULO_MENU_ESTUDIANTE = "SCME - Menú Estudiante";
+    private static final String RUTA_MENU_ADMINISTRADOR = "vista/FXMLMenuAdministrador.fxml";
+    private static final String TITULO_MENU_ADMINISTRADOR = "SCME - Menú Administrador";
+    private static final String RUTA_MENU_COORDINADOR = "vista/FXMLMenuCoordinador.fxml";
+    private static final String TITULO_MENU_COORDINADOR = "SCME - Menú Coordinador";
+    private static final String RUTA_MENU_TUTOR = "vista/FXMLMenuTutor.fxml";
+    private static final String TITULO_MENU_TUTOR = "SCME - Menú Tutor";
+    private static final String RUTA_RECUPERAR_CONTRASENA = "vista/FXMLRecuperarContrasena.fxml";
+    private static final String TITULO_RECUPERAR_CONTRASENA = "SCME - Recuperar Contraseña";
 
     @FXML
     private TextField txtUsuario;
@@ -44,132 +62,126 @@ public class FXMLIniciarSesionController implements Initializable {
     @FXML
     private Label lblErrorLogin;
 
-    private static final int ROL_ESTUDIANTE = 1;
-    private static final int ROL_ADMINISTRATIVO = 2;
-    private static final int ROL_COORDINADORA = 3;
-    private static final int ROL_TUTOR = 4;
-
-
     private AutenticacionDM autenticacionDM;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         autenticacionDM = new AutenticacionDM(new AutenticacionDAO());
-        lblErrorLogin.setText("");
+        lblErrorLogin.setText(CADENA_VACIA);
         lblErrorLogin.setVisible(false);
     }
 
     @FXML
-    private void handleBotonIngresar(ActionEvent event) {
+    private void handleBotonIngresar(ActionEvent evento) {
         lblErrorLogin.setVisible(false);
         String identificador = txtUsuario.getText().trim();
         String password = txtContrasenia.getText();
 
-        if (!validarCampos(identificador, password)) {
-            return;
-        }
+        if (validarCampos(identificador, password)) {
+            try {
+                Autenticacion respuesta = autenticacionDM.verificarCredencialesUsuario(
+                        identificador, password);
 
-        try {
-            Autenticacion respuesta = autenticacionDM.verificarCredencialesUsuario(identificador, password);
-
-            if (!respuesta.isCredencialesCorrectas()) {
-                mostrarErrorEnVista(respuesta.getMensaje());
-                txtContrasenia.clear();
-                return;
+                if (!respuesta.isCredencialesCorrectas()) {
+                    mostrarErrorEnVista(respuesta.getMensaje());
+                    txtContrasenia.clear();
+                } else if (!respuesta.isActivo()) {
+                    Utilidades.mostrarAlertaSimple(
+                            ConstantesMensajesSistema.TITULO_ACCESO_RESTRINGIDO,
+                            respuesta.getMensaje(),
+                            Alert.AlertType.WARNING);
+                    txtContrasenia.clear();
+                } else {
+                    redirigirPorRol(respuesta.getUsuario());
+                }
+            } catch (BaseDatosException excepcion) {
+                BITACORA.log(Level.SEVERE,
+                        "Error de conexión durante el inicio de sesión.", excepcion);
+                Utilidades.mostrarAlertaSimple(
+                        ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR,
+                        excepcion.getMessage(),
+                        Alert.AlertType.ERROR);
             }
-
-            if (!respuesta.isActivo()) {
-                Utilidades.mostrarAlertaSimple("Acceso Restringido",
-                        respuesta.getMensaje(), Alert.AlertType.WARNING);
-                txtContrasenia.clear();
-                return;
-            }
-
-            Usuario usuario = respuesta.getUsuario();
-            redirigirPorRol(usuario);
-
-        } catch (RuntimeException e) {
-            BITACORA.log(Level.SEVERE, "Error de conexión durante el inicio de sesión.", e);
-            Utilidades.mostrarAlertaSimple("Error de Servidor",
-                    e.getMessage(), Alert.AlertType.ERROR);
         }
     }
 
     private boolean validarCampos(String identificador, String password) {
+        boolean camposValidos = true;
         if (identificador.isEmpty() || password.isEmpty()) {
-            mostrarErrorEnVista("Por favor, ingresa tu matrícula/correo y contraseña.");
-            return false;
+            mostrarErrorEnVista(ConstantesMensajesSistema.INGRESAR_CREDENCIALES_LOGIN);
+            camposValidos = false;
         }
-        return true;
+        return camposValidos;
     }
 
     private void mostrarErrorEnVista(String mensaje) {
         lblErrorLogin.setText(mensaje);
-        lblErrorLogin.setStyle("-fx-text-fill: #DC2626;");
+        lblErrorLogin.setStyle(ESTILO_TEXTO_ERROR);
         lblErrorLogin.setVisible(true);
     }
 
     private void redirigirPorRol(Usuario usuario) {
-        String rutaVista;
-        String tituloVentana;
+        Rol rolUsuario = Rol.obtenerPorId(usuario.getIdRol());
 
-        switch (usuario.getIdRol()) {
-            case ROL_ESTUDIANTE:
-                rutaVista = "vista/FXMLMenuEstudiante.fxml";
-                tituloVentana = "SCME - Menú Estudiante";
-                break;
-            case ROL_ADMINISTRATIVO:
-                rutaVista = "vista/FXMLMenuAdministrador.fxml";
-                tituloVentana = "SCME - Menú Administrador";
-                break;
-            case ROL_COORDINADORA:
-                rutaVista = "vista/FXMLMenuCoordinador.fxml";
-                tituloVentana = "SCME - Menú Coordinador";
-                break;
-            case ROL_TUTOR:
-                rutaVista = "vista/FXMLMenuTutor.fxml";
-                tituloVentana = "SCME - Menú Tutor";
-                break;
-            default:
-                BITACORA.log(Level.WARNING, "Rol no reconocido: {0}", usuario.getIdRol());
-                Utilidades.mostrarAlertaSimple("Error de Rol",
-                        "El usuario no tiene un rol válido asignado.", Alert.AlertType.ERROR);
-                return;
+        if (rolUsuario == null) {
+            BITACORA.log(Level.WARNING, "Rol no reconocido: {0}", usuario.getIdRol());
+            Utilidades.mostrarAlertaSimple(
+                    ConstantesMensajesSistema.TITULO_ERROR_ROL,
+                    ConstantesMensajesSistema.ROL_USUARIO_NO_VALIDO,
+                    Alert.AlertType.ERROR);
+        } else {
+            String rutaVista = CADENA_VACIA;
+            String tituloVentana = CADENA_VACIA;
+
+            switch (rolUsuario) {
+                case ESTUDIANTE:
+                    rutaVista = RUTA_MENU_ESTUDIANTE;
+                    tituloVentana = TITULO_MENU_ESTUDIANTE;
+                    break;
+                case ADMINISTRADOR:
+                    rutaVista = RUTA_MENU_ADMINISTRADOR;
+                    tituloVentana = TITULO_MENU_ADMINISTRADOR;
+                    break;
+                case COORDINADORA:
+                    rutaVista = RUTA_MENU_COORDINADOR;
+                    tituloVentana = TITULO_MENU_COORDINADOR;
+                    break;
+                case TUTOR:
+                    rutaVista = RUTA_MENU_TUTOR;
+                    tituloVentana = TITULO_MENU_TUTOR;
+                    break;
+                default:
+                    break;
+            }
+
+            cambiarPantalla(rutaVista, tituloVentana,
+                    ConstantesMensajesSistema.ERROR_ABRIR_PANTALLA_PRINCIPAL);
         }
+    }
 
+    @FXML
+    private void handleOlvideContrasena(ActionEvent evento) {
+        cambiarPantalla(RUTA_RECUPERAR_CONTRASENA, TITULO_RECUPERAR_CONTRASENA,
+                ConstantesMensajesSistema.ERROR_ABRIR_RECUPERACION);
+    }
+
+    private void cambiarPantalla(String rutaVista, String tituloVentana, String mensajeError) {
         try {
             Stage escenario = (Stage) txtUsuario.getScene().getWindow();
-            FXMLLoader loader = new FXMLLoader(SCME.class.getResource(rutaVista));
-            Parent vista = loader.load();
+            FXMLLoader cargador = new FXMLLoader(SCME.class.getResource(rutaVista));
+            Parent vista = cargador.load();
 
             Scene escena = new Scene(vista);
             escenario.setScene(escena);
             escenario.setTitle(tituloVentana);
             escenario.centerOnScreen();
             escenario.show();
-        } catch (IOException e) {
-            BITACORA.log(Level.SEVERE, "No se pudo cargar la vista: " + rutaVista, e);
-            Utilidades.mostrarAlertaSimple("Error de Navegación",
-                    "No se pudo abrir la pantalla principal del sistema.", Alert.AlertType.ERROR);
+        } catch (IOException excepcion) {
+            BITACORA.log(Level.SEVERE, "No se pudo cargar la vista: " + rutaVista, excepcion);
+            Utilidades.mostrarAlertaSimple(
+                    ConstantesMensajesSistema.TITULO_ERROR_NAVEGACION,
+                    mensajeError,
+                    Alert.AlertType.ERROR);
         }
     }
-    @FXML
-    private void handleOlvideContrasena(ActionEvent event) {
-        try {
-            Stage escenario = (Stage) txtUsuario.getScene().getWindow();
-            FXMLLoader loader = new FXMLLoader(SCME.class.getResource("vista/FXMLRecuperarContrasena.fxml"));
-            Parent vista = loader.load();
-
-            Scene escena = new Scene(vista);
-            escenario.setScene(escena);
-            escenario.setTitle("SCME - Recuperar Contraseña");
-            escenario.centerOnScreen();
-            escenario.show();
-        } catch (IOException e) {
-            BITACORA.log(Level.SEVERE, "Error al abrir recuperación de contraseña.", e);
-            Utilidades.mostrarAlertaSimple("Error de Navegación",
-                    "No se pudo abrir la pantalla de recuperación.", Alert.AlertType.ERROR);
-        }
-    }
-    
 }

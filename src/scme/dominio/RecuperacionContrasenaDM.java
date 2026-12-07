@@ -10,7 +10,10 @@ import nutricionalappfx.utilidades.Utilidades;
 import scme.dominio.contrato.IRecuperacionRepositorio;
 import scme.dominio.pojo.OperacionResultado;
 import scme.dominio.pojo.Usuario;
+import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
+import scme.modelo.excepciones.BaseDatosException;
 import scme.modelo.servicio.ServicioCorreo;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  *
@@ -18,12 +21,14 @@ import scme.modelo.servicio.ServicioCorreo;
  */
 public class RecuperacionContrasenaDM {
 
-    private static final int ESTATUS_USUARIO_INACTIVO = 3;
+    private static final int ID_USUARIO_NO_ASIGNADO = -1;
     private static final int MINUTOS_VIGENCIA_CODIGO = 15;
     private static final int LONGITUD_MINIMA_PASSWORD = 8;
+    private static final int LIMITE_CODIGO_SEIS_DIGITOS = 1000000;
+    private static final String FORMATO_CODIGO_SEIS_DIGITOS = "%06d";
 
     private final IRecuperacionRepositorio contrato;
-    private int idUsuarioObjetivo = -1;
+    private int idUsuarioObjetivo = ID_USUARIO_NO_ASIGNADO;
     private String codigoGenerado;
     private LocalDateTime expiracionCodigo;
 
@@ -31,89 +36,93 @@ public class RecuperacionContrasenaDM {
         this.contrato = contrato;
     }
 
-    public OperacionResultado solicitarCodigoRecuperacion(String correo) throws RuntimeException {
+    public OperacionResultado solicitarCodigoRecuperacion(String correo)
+            throws BaseDatosException {
+        OperacionResultado resultado;
+
         if (correo == null || correo.trim().isEmpty()) {
-            return new OperacionResultado(true, "Ingresa tu correo electrónico institucional.");
+            resultado = new OperacionResultado(true,
+                    ConstantesMensajesSistema.CORREO_OBLIGATORIO_RECUPERACION);
+        } else {
+            Usuario usuario = contrato.obtenerUsuarioPorCorreo(correo.trim());
+            if (usuario == null) {
+                resultado = new OperacionResultado(true,
+                        ConstantesMensajesSistema.CUENTA_NO_ENCONTRADA_CORREO);
+            } else if (usuario.getIdEstatus() == EstatusUsuarioEnum.INACTIVO.getIdEstatus()) {
+                resultado = new OperacionResultado(true,
+                        ConstantesMensajesSistema.CUENTA_DESACTIVADA_RECUPERACION);
+            } else {
+                String codigo = generarCodigoSeisDigitos();
+                boolean enviado = ServicioCorreo.enviarCorreoRecuperacion(
+                        usuario.getCorreo(), codigo);
+
+                if (!enviado) {
+                    resultado = new OperacionResultado(true,
+                            ConstantesMensajesSistema.ERROR_ENVIO_CORREO_VERIFICACION);
+                } else {
+                    this.idUsuarioObjetivo = usuario.getIdUsuario();
+                    this.codigoGenerado = codigo;
+                    this.expiracionCodigo = LocalDateTime.now().plusMinutes(MINUTOS_VIGENCIA_CODIGO);
+                    resultado = new OperacionResultado(false, String.format(
+                            ConstantesMensajesSistema.CODIGO_VERIFICACION_ENVIADO,
+                            usuario.getCorreo(), MINUTOS_VIGENCIA_CODIGO));
+                }
+            }
         }
 
-        Usuario usuario = contrato.obtenerUsuarioPorCorreo(correo.trim());
-        if (usuario == null) {
-            return new OperacionResultado(true, "No existe ninguna cuenta asociada a ese correo electrónico.");
-        }
-
-        if (usuario.getIdEstatus() == ESTATUS_USUARIO_INACTIVO) {
-            return new OperacionResultado(true,
-                    "La cuenta se encuentra desactivada. Acude a la Coordinación Académica.");
-        }
-
-        String codigo = generarCodigoSeisDigitos();
-        boolean enviado = ServicioCorreo.enviarCorreoRecuperacion(usuario.getCorreo(), codigo);
-
-        if (!enviado) {
-            return new OperacionResultado(true,
-                    "No se pudo enviar el correo de verificación. Verifica tu conexión e inténtalo de nuevo.");
-        }
-
-        this.idUsuarioObjetivo = usuario.getIdUsuario();
-        this.codigoGenerado = codigo;
-        this.expiracionCodigo = LocalDateTime.now().plusMinutes(MINUTOS_VIGENCIA_CODIGO);
-
-        return new OperacionResultado(false,
-                "Código enviado a " + usuario.getCorreo() + ". Tienes 15 minutos para utilizarlo.");
+        return resultado;
     }
-
     public OperacionResultado restablecerPassword(String codigoIngresado,
-            String nuevaPassword, String confirmarPassword) throws RuntimeException {
+            String nuevaPassword, String confirmarPassword) throws BaseDatosException {
+        OperacionResultado resultado;
 
-        if (codigoGenerado == null || idUsuarioObjetivo == -1) {
-            return new OperacionResultado(true, "Primero debes solicitar un código de verificación.");
-        }
-
-        if (codigoIngresado == null || codigoIngresado.trim().isEmpty()
+        if (codigoGenerado == null || idUsuarioObjetivo == ID_USUARIO_NO_ASIGNADO) {
+            resultado = new OperacionResultado(true,
+                    ConstantesMensajesSistema.SOLICITAR_CODIGO_PRIMERO);
+        } else if (codigoIngresado == null || codigoIngresado.trim().isEmpty()
                 || nuevaPassword == null || nuevaPassword.isEmpty()
                 || confirmarPassword == null || confirmarPassword.isEmpty()) {
-            return new OperacionResultado(true, "Completa todos los campos para restablecer tu contraseña.");
-        }
-
-        if (LocalDateTime.now().isAfter(expiracionCodigo)) {
+            resultado = new OperacionResultado(true,
+                    ConstantesMensajesSistema.CAMPOS_VACIOS_RESTABLECER);
+        } else if (LocalDateTime.now().isAfter(expiracionCodigo)) {
             limpiarEstadoTemporal();
-            return new OperacionResultado(true,
-                    "El código de verificación ha expirado. Solicita uno nuevo.");
+            resultado = new OperacionResultado(true,
+                    ConstantesMensajesSistema.CODIGO_VERIFICACION_EXPIRADO);
+        } else if (!codigoGenerado.equals(codigoIngresado.trim())) {
+            resultado = new OperacionResultado(true,
+                    ConstantesMensajesSistema.CODIGO_VERIFICACION_INCORRECTO);
+        } else if (nuevaPassword.length() < LONGITUD_MINIMA_PASSWORD) {
+            resultado = new OperacionResultado(true, String.format(
+                    ConstantesMensajesSistema.LONGITUD_MINIMA_CONTRASENA_INVALIDA,
+                    LONGITUD_MINIMA_PASSWORD));
+        } else if (!nuevaPassword.equals(confirmarPassword)) {
+            resultado = new OperacionResultado(true,
+                    ConstantesMensajesSistema.CONTRASENAS_NO_COINCIDEN);
+        } else {
+            String passwordCifrada = Utilidades.generarCifradoSHA256(nuevaPassword);
+            boolean actualizado = contrato.actualizarPassword(idUsuarioObjetivo, passwordCifrada);
+
+            if (!actualizado) {
+                resultado = new OperacionResultado(true,
+                        ConstantesMensajesSistema.ERROR_ACTUALIZAR_CONTRASENA);
+            } else {
+                limpiarEstadoTemporal();
+                resultado = new OperacionResultado(false,
+                        ConstantesMensajesSistema.CONTRASENA_RESTABLECIDA_EXITO);
+            }
         }
 
-        if (!codigoGenerado.equals(codigoIngresado.trim())) {
-            return new OperacionResultado(true, "El código de verificación ingresado es incorrecto.");
-        }
-
-        if (nuevaPassword.length() < LONGITUD_MINIMA_PASSWORD) {
-            return new OperacionResultado(true,
-                    "La nueva contraseña debe tener al menos " + LONGITUD_MINIMA_PASSWORD + " caracteres.");
-        }
-
-        if (!nuevaPassword.equals(confirmarPassword)) {
-            return new OperacionResultado(true, "Las contraseñas no coinciden.");
-        }
-
-        String passwordCifrada = Utilidades.generarCifradoSHA256(nuevaPassword);
-        boolean actualizado = contrato.actualizarPassword(idUsuarioObjetivo, passwordCifrada);
-
-        if (!actualizado) {
-            return new OperacionResultado(true, "No se pudo actualizar la contraseña en la base de datos.");
-        }
-
-        limpiarEstadoTemporal();
-        return new OperacionResultado(false,
-                "Tu contraseña ha sido actualizada correctamente. Ya puedes iniciar sesión.");
+        return resultado;
     }
 
     private String generarCodigoSeisDigitos() {
         SecureRandom aleatorio = new SecureRandom();
-        int numero = aleatorio.nextInt(1000000);
-        return String.format("%06d", numero);
+        int numero = aleatorio.nextInt(LIMITE_CODIGO_SEIS_DIGITOS);
+        return String.format(FORMATO_CODIGO_SEIS_DIGITOS, numero);
     }
 
     private void limpiarEstadoTemporal() {
-        this.idUsuarioObjetivo = -1;
+        this.idUsuarioObjetivo = ID_USUARIO_NO_ASIGNADO;
         this.codigoGenerado = null;
         this.expiracionCodigo = null;
     }

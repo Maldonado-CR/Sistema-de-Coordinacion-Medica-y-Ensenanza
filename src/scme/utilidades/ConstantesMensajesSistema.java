@@ -142,7 +142,61 @@ public final class ConstantesMensajesSistema {
     
     public static final String ERROR_ACTUALIZAR_CONTRASENA = "Error al actualizar la "
             + "contraseña en la base de datos, inténtelo más tarde.";
+    
+    public static final String CORREO_OBLIGATORIO_RECUPERACION = "Ingresa tu correo "
+            + "electrónico institucional.";
 
+    public static final String CUENTA_NO_ENCONTRADA_CORREO = "No existe ninguna cuenta "
+            + "asociada a ese correo electrónico.";
+
+    public static final String CUENTA_DESACTIVADA_RECUPERACION = "La cuenta se encuentra "
+            + "desactivada. Acude a la Coordinación Académica.";
+
+    public static final String ERROR_ENVIO_CORREO_VERIFICACION = "No se pudo enviar el "
+            + "correo de verificación. Verifica tu conexión e inténtalo de nuevo.";
+
+    public static final String CODIGO_VERIFICACION_ENVIADO = "Código enviado a %s. "
+            + "Tienes %d minutos para utilizarlo.";
+
+    public static final String SOLICITAR_CODIGO_PRIMERO = "Primero debes solicitar un "
+            + "código de verificación.";
+
+    public static final String CAMPOS_VACIOS_RESTABLECER = "Completa todos los campos "
+            + "para restablecer tu contraseña.";
+
+    public static final String CODIGO_VERIFICACION_EXPIRADO = "El código de verificación "
+            + "ha expirado. Solicita uno nuevo.";
+
+    public static final String CODIGO_VERIFICACION_INCORRECTO = "El código de verificación "
+            + "ingresado es incorrecto.";
+
+    public static final String LONGITUD_MINIMA_CONTRASENA_INVALIDA = "La nueva contraseña "
+            + "debe tener al menos %d caracteres.";
+
+    public static final String CONTRASENAS_NO_COINCIDEN = "Las contraseñas no coinciden.";
+
+    public static final String CONTRASENA_RESTABLECIDA_EXITO = "Tu contraseña ha sido "
+            + "actualizada correctamente. Ya puedes iniciar sesión.";
+    
+    public static final String INGRESAR_CREDENCIALES_LOGIN = "Por favor, ingresa tu "
+            + "matrícula/correo y contraseña.";
+
+    public static final String TITULO_ACCESO_RESTRINGIDO = "Acceso Restringido";
+
+    public static final String TITULO_ERROR_SERVIDOR = "Error de Servidor";
+
+    public static final String TITULO_ERROR_ROL = "Error de Rol";
+
+    public static final String ROL_USUARIO_NO_VALIDO = "El usuario no tiene un rol "
+            + "válido asignado.";
+
+    public static final String TITULO_ERROR_NAVEGACION = "Error de Navegación";
+
+    public static final String ERROR_ABRIR_PANTALLA_PRINCIPAL = "No se pudo abrir la "
+            + "pantalla principal del sistema.";
+
+    public static final String ERROR_ABRIR_RECUPERACION = "No se pudo abrir la "
+            + "pantalla de recuperación.";
     private ConstantesMensajesSistema() {
     }
 }
