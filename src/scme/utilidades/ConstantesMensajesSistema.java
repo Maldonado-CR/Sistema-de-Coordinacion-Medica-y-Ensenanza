@@ -393,6 +393,27 @@ public static final String ESTUDIANTE_SIN_AREA_VIGENTE = "El estudiante seleccio
             + "se actualizaron correctamente y se envió una notificación al nuevo correo "
             + "con las instrucciones para establecer su contraseña.";
     
+    public static final String TITULO_VALIDACION_DATOS = "Validación de Datos";
+
+    public static final String TITULO_REGISTRO_ESTUDIANTE = "Registro de Estudiante";
+
+    public static final String TITULO_BUSQUEDA_ESTUDIANTE = "Búsqueda de Estudiante";
+
+    public static final String TITULO_ACTUALIZACION_ESTUDIANTE =
+            "Actualización de Estudiante";
+
+    public static final String CRITERIO_BUSQUEDA_ESTUDIANTE_VACIO = "Ingrese una "
+            + "matrícula para buscar al estudiante.";
+
+    public static final String ESTUDIANTE_NO_ENCONTRADO = "No se encontró ningún "
+            + "estudiante registrado con la matrícula ingresada.";
+
+    public static final String BUSCAR_ESTUDIANTE_PRIMERO = "Primero debe buscar y "
+            + "cargar un estudiante antes de guardar cambios.";
+
+    public static final String ERROR_BUSCAR_ESTUDIANTE = "Error al consultar el "
+            + "estudiante por matrícula.";
+    
     private ConstantesMensajesSistema() {
     }
 }
