@@ -36,10 +36,16 @@ public class EstudianteDAO implements IEstudianteRepositorio {
     private static final String LOG_ERROR_REGISTRO = "Error al registrar el estudiante "
             + "en la base de datos.";
     private static final String LOG_ERROR_MATRICULA = "Error al verificar existencia "
-            + "de matrícula,";
+            + "de matrícula.";
     private static final String LOG_ERROR_CORREO = "Error al verificar existencia del correo.";
     private static final String LOG_ERROR_ROLLBACK = "Error al revertir la transacción "
             + "del estudiante.";
+    private static final String LOG_ERROR_MODIFICACION = "Error al modificar es estudiante "
+            + "en la base de datos.";
+    private static final String LOG_ERROR_CONSULTA = "Error al consultar el estudiante "
+            + "por matrícula";
+    private static final String LOG_ERROR_CORREO_USUARIO = "Error al verificar correo, "
+            + "duplicado en otro usuario.";
     
 
     @Override
@@ -166,6 +172,153 @@ public class EstudianteDAO implements IEstudianteRepositorio {
         }
         
         return existeCorreo;
+    }
+
+    @Override
+    public OperacionResultado modificarEstudiante(Estudiante estudiante) throws BaseDatosException {
+        
+        OperacionResultado resultado = new OperacionResultado(true, ConstantesMensajesSistema.ERROR_ACTUALIZAR_ESTUDIANTE);
+        
+        String consultaUsuario = "UPDATE usuarios SET nombre = ?, apellidoPaterno = ?, "
+                + "apellidoMaterno = ?, correo = ?, idEstatus = ? WHERE idUsuario = ?";
+        
+        String consultaEstudiante = "UPDATE estudiantes SET institucionProcedencia = ?, "
+                + "fechaIngreso = ?, fechaEgreso = ?, motivoBaja = ?, idTipoEstudiante = ? "
+                + "WHERE idEstudiante = ?";
+        
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos()) {
+            conexion.setAutoCommit(false);
+            
+            try (PreparedStatement sentenciaUsuario = conexion.prepareStatement(consultaUsuario);
+                    PreparedStatement sentenciaEstudiante = conexion.prepareStatement(consultaEstudiante)) {
+                
+                sentenciaUsuario.setString(1, estudiante.getNombre());
+                sentenciaUsuario.setString(2, estudiante.getApellidoPaterno());
+                sentenciaUsuario.setString(3, estudiante.getApellidoMaterno());
+                sentenciaUsuario.setString(4, estudiante.getCorreo());
+                sentenciaUsuario.setInt(5, estudiante.getIdEstatus());
+                sentenciaUsuario.setInt(6, estudiante.getIdUsuario());
+                
+                sentenciaEstudiante.setString(1, estudiante.getInstitucionProcedencia());
+                sentenciaEstudiante.setDate(2, new Date(estudiante.getFechaIngreso().getTime()));
+                
+                if (estudiante.getFechaEgreso() != null) {
+                    sentenciaEstudiante.setDate(3, new Date(estudiante.getFechaEgreso().getTime()));
+                } else {
+                    sentenciaEstudiante.setNull(3, Types.DATE);
+                }
+                
+                if (estudiante.getMotivoBaja() != null) {
+                    sentenciaEstudiante.setString(4, estudiante.getMotivoBaja());
+                } else {
+                    sentenciaEstudiante.setNull(4, Types.VARCHAR);
+                }
+                
+                sentenciaEstudiante.setInt(5, estudiante.getIdTipoEstudiante());
+                sentenciaEstudiante.setInt(6, estudiante.getIdEstudiante());
+                
+                int filasUsuario = sentenciaUsuario.executeUpdate();
+                int filasEstudiante = sentenciaEstudiante.executeUpdate();
+                
+                if (filasUsuario > SIN_FILAS && filasEstudiante > SIN_FILAS) {
+                    conexion.commit();
+                    resultado.setError(false);
+                    resultado.setMensaje(ConstantesMensajesSistema.ESTUDIANTE_ACTUALIZADO);
+                } else {
+                    conexion.rollback();
+                }
+            } catch (SQLException ex) {
+                try {
+                    conexion.rollback();
+                } catch (SQLException exRollback) {
+                    LOGGER.log(Level.SEVERE, LOG_ERROR_ROLLBACK, exRollback);
+                }
+                
+                LOGGER.log(Level.SEVERE, LOG_ERROR_MODIFICACION, ex);
+                throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
+            }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, LOG_ERROR_MODIFICACION, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
+        }
+        
+        return resultado;
+    }
+
+    @Override
+    public Estudiante obtenerEstudiantePorMatricula(String matricula) throws BaseDatosException {
+        
+        Estudiante estudiante = null;
+        
+        String consultaEstudiante= "SELECT e.idEstudiante, e.idUsuario, e.matricula, u.nombre, "
+        + "u.apellidoPaterno, u.apellidoMaterno, e.institucionProcedencia, e.idTipoEstudiante, "
+        + "t.tipo AS tipoEstudiante, u.correo, e.fechaIngreso, e.fechaEgreso, u.idEstatus, e.motivoBaja "
+        + "FROM estudiantes e INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
+        + "INNER JOIN tiposEstudiante t ON e.idTipoEstudiante = t.idTipoEstudiante "
+        + "WHERE e.matricula = ?";
+        
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+                PreparedStatement sentencia = conexion.prepareStatement(consultaEstudiante)) {
+            
+            sentencia.setString(1, matricula);
+            try (ResultSet resultados = sentencia.executeQuery()) {
+                
+                if (resultados.next()) {
+                    estudiante = mapearEstudiante(resultados);
+                }
+            }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, LOG_ERROR_CONSULTA, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
+        }
+        
+        return estudiante;
+    }
+
+    @Override
+    public boolean existeCorreoEnOtroUsuario(String correo, int idUsuario) throws BaseDatosException {
+        
+        boolean existeEnOtroUsuario = false;
+        
+        String consultaCorreoUsuario = "SELECT COUNT(*) AS total FROM usuarios "
+                + "WHERE correo = ? AND idUsuario <> ? ";
+        
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+                PreparedStatement sentencia = conexion.prepareStatement(consultaCorreoUsuario)) {
+            
+            sentencia.setString(1, correo);
+            sentencia.setInt(2, idUsuario);
+            try (ResultSet resultados = sentencia.executeQuery()) {
+                if (resultados.next()) {
+                    existeEnOtroUsuario = resultados.getInt(COLUMNA_TOTAL) > SIN_FILAS;
+                }
+            }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, LOG_ERROR_CORREO_USUARIO, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
+        }
+        
+        return existeEnOtroUsuario;
+    }
+    
+    private Estudiante mapearEstudiante(ResultSet resultados) throws SQLException {
+        
+        Estudiante estudiante = new Estudiante();
+        estudiante.setIdEstudiante(resultados.getInt("idEstudiante"));
+        estudiante.setIdUsuario(resultados.getInt("idUsuario"));
+        estudiante.setMatricula(resultados.getString("matricula"));
+        estudiante.setNombre(resultados.getString("nombre"));
+        estudiante.setApellidoPaterno(resultados.getString("apellidoPaterno"));
+        estudiante.setApellidoMaterno(resultados.getString("apellidoMaterno"));
+        estudiante.setInstitucionProcedencia(resultados.getString("institucionProcedencia"));
+        estudiante.setIdTipoEstudiante(resultados.getInt("idTipoEstudiante"));
+        estudiante.setTipoEstudiante(resultados.getString("tipoEstudiante"));
+        estudiante.setCorreo(resultados.getString("correo"));
+        estudiante.setFechaIngreso(resultados.getDate("fechaIngreso"));
+        estudiante.setFechaEgreso(resultados.getDate("fechaEgreso"));
+        estudiante.setIdEstatus(resultados.getInt("idEstatus"));
+        estudiante.setMotivoBaja(resultados.getString("motivoBaja"));
+        return estudiante;
     }
 }
 

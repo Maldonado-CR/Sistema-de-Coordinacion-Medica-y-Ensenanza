@@ -18,7 +18,13 @@ public interface IEstudianteRepositorio {
     OperacionResultado registrarEstudiante(Usuario usuario, Estudiante estudiante, 
             String password) throws BaseDatosException;
     
+    OperacionResultado modificarEstudiante(Estudiante estudiante) throws BaseDatosException;
+    
+    Estudiante obtenerEstudiantePorMatricula(String matricula) throws BaseDatosException;
+    
     boolean existeMatricula(String matricula) throws BaseDatosException;
     
     boolean existeCorreo(String correo) throws BaseDatosException;
+    
+    boolean existeCorreoEnOtroUsuario(String correo, int idUsuario) throws BaseDatosException;
 }
