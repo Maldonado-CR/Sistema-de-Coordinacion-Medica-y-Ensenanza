@@ -197,6 +197,11 @@ public final class ConstantesMensajesSistema {
 
     public static final String ERROR_ABRIR_RECUPERACION = "No se pudo abrir la "
             + "pantalla de recuperación.";
+    
+    public static final String TUTOR_ASIGNADO = "Se ha asignado el tutor al estudiante correctamente.";
+    
+    public static final String ERROR_ASIGNAR_TUTOR = "No se pudo completar la asignación del tutor. "
+            + "Inténtelo más tarde.";
     private ConstantesMensajesSistema() {
     }
 }

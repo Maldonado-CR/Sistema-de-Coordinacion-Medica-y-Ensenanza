@@ -11,9 +11,9 @@ package scme.dominio.pojo.enumeraciones;
 public enum EstatusGuardia {
     
     PROGRAMADA("Programada"),
+    EN_CURSO("En curso"),
     COMPLETADA("Completada"),
-    CANCELADA("Cancelada"),
-    INASISTENCIA("Inasistencia");
+    CANCELADA("Cancelada");
     
     private final String descripcion;
     

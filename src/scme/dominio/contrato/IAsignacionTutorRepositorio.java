@@ -6,6 +6,7 @@ package scme.dominio.contrato;
 
 import scme.dominio.pojo.AsignacionTutor;
 import scme.dominio.pojo.OperacionResultado;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -13,7 +14,7 @@ import scme.dominio.pojo.OperacionResultado;
  */
 public interface IAsignacionTutorRepositorio {
     
-    OperacionResultado asignarTutor(AsignacionTutor asignacion);
+    OperacionResultado asignarTutor(AsignacionTutor asignacion) throws BaseDatosException;
     
-    int contarTutoradosVigentes(int idPersonalTutor);
+    int contarTutoradosVigentes(int idPersonalTutor) throws BaseDatosException;
 }
