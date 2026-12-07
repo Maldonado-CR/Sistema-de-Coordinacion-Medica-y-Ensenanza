@@ -29,7 +29,7 @@ public class PersonalDM {
     private static final Pattern PATRON_CORREO =
             Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     private static final Pattern PATRON_CONTRASENA_ALFANUMERICA =
-            Pattern.compile("^[A-Za-z0-9]{12}$");
+            Pattern.compile("^[A-Za-z0-9]{12,}$");
 
     private final IPersonalRepositorio contrato;
 

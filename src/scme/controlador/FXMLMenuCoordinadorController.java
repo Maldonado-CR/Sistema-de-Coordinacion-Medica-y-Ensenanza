@@ -49,7 +49,6 @@ public class FXMLMenuCoordinadorController implements Initializable {
         }
     }
 
-    @FXML
     private void handleBotonConsultarPersonal(ActionEvent evento) {
         mostrarAvisoModuloNoHabilitado("Consultar Personal (SCME-CU04)");
     }
@@ -72,7 +71,6 @@ public class FXMLMenuCoordinadorController implements Initializable {
                 "Modificar Guardias (SCME-CU16)");
     }
 
-    @FXML
     private void handleBotonConsultarConstancias(ActionEvent evento) {
         mostrarAvisoModuloNoHabilitado("Consultar Constancias (SCME-CU21)");
     }

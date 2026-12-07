@@ -59,10 +59,16 @@
                         <TextField fx:id="txtCupoMaximo" prefHeight="36.0" promptText="Ej. 30" />
                      </children>
                   </VBox>
-                  <VBox spacing="5.0" GridPane.columnSpan="2" GridPane.rowIndex="2">
+                  <VBox spacing="5.0" GridPane.rowIndex="2">
+                     <children>
+                        <Label text="Horario *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                        <TextField fx:id="txtHorario" prefHeight="36.0" promptText="Ej. Lun y Mié 10:00 - 12:00" />
+                     </children>
+                  </VBox>
+                  <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
                      <children>
                         <Label text="Estado Inicial *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                        <ComboBox fx:id="cmbEstado" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Seleccione estado (Activo / Inactivo)" />
+                        <ComboBox fx:id="cmbEstado" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Seleccione estado" />
                      </children>
                   </VBox>
                </children>

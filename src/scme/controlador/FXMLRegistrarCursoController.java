@@ -48,6 +48,8 @@ public class FXMLRegistrarCursoController implements Initializable {
     @FXML
     private TextField txtCupoMaximo;
     @FXML
+    private TextField txtHorario;
+    @FXML
     private ComboBox<String> cmbEstado;
 
     private CursoDM cursoDM;
@@ -59,6 +61,11 @@ public class FXMLRegistrarCursoController implements Initializable {
         cargarCatalogoEstados();
     }
 
+    /**
+     * Recibe los datos del administrador autenticado que ejecuta el registro.
+     *
+     * @param usuarioSesion Usuario en sesión.
+     */
     public void inicializarUsuario(Usuario usuarioSesion) {
         this.usuarioSesion = usuarioSesion;
     }
@@ -75,7 +82,7 @@ public class FXMLRegistrarCursoController implements Initializable {
             if (cupoMaximo == null) {
                 Utilidades.mostrarAlertaSimple(
                         ConstantesMensajesSistema.TITULO_VALIDACION_CURSO,
-                        ConstantesMensajesSistema.CUPO_MAXIMO_INVALIDO,
+                        ConstantesMensajesSistema.CUPO_CURSO_INVALIDO,
                         Alert.AlertType.WARNING);
             } else {
                 registrarCursoEnServidor(evento, cupoMaximo);
@@ -98,6 +105,7 @@ public class FXMLRegistrarCursoController implements Initializable {
         return Utilidades.esTextoValido(txtNombreCurso.getText())
                 && Utilidades.esTextoValido(txtPeriodo.getText())
                 && Utilidades.esTextoValido(txtCupoMaximo.getText())
+                && Utilidades.esTextoValido(txtHorario.getText())
                 && cmbEstado.getValue() != null;
     }
 
@@ -119,6 +127,7 @@ public class FXMLRegistrarCursoController implements Initializable {
         Curso nuevoCurso = new Curso();
         nuevoCurso.setNombreCurso(txtNombreCurso.getText().trim());
         nuevoCurso.setPeriodo(txtPeriodo.getText().trim());
+        nuevoCurso.setHorario(txtHorario.getText().trim());
         nuevoCurso.setCupoMaximo(cupoMaximo);
         nuevoCurso.setEstatus(cmbEstado.getValue());
 
@@ -153,6 +162,7 @@ public class FXMLRegistrarCursoController implements Initializable {
         txtNombreCurso.clear();
         txtPeriodo.clear();
         txtCupoMaximo.clear();
+        txtHorario.clear();
         cmbEstado.setValue(null);
     }
 
@@ -165,6 +175,5 @@ public class FXMLRegistrarCursoController implements Initializable {
         return (usuarioSesion != null && usuarioSesion.getIdUsuario() > 0)
                 ? usuarioSesion.getIdUsuario()
                 : ID_USUARIO_POR_DEFECTO;
-    }   
-    
+    }
 }

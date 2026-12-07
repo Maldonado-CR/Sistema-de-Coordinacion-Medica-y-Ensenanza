@@ -67,7 +67,6 @@ public class FXMLMenuAdministradorController implements Initializable {
                 "Registrar Estudiante (SCME-CU05)");
     }
 
-    @FXML
     private void handleBotonConsultarEstudiante(ActionEvent evento) {
         mostrarAvisoModuloNoHabilitado("Consultar Estudiante (SCME-CU06)");
     }
@@ -90,24 +89,21 @@ public class FXMLMenuAdministradorController implements Initializable {
                 "Registrar Curso (SCME-CU10)");
     }
 
-    @FXML
     private void handleBotonModificarCursos(ActionEvent evento) {
-        mostrarAvisoModuloNoHabilitado("Modificar Cursos (SCME-CU12)");
+        abrirVentanaModulo("/scme/vista/FXMLModificarCursos.fxml",
+                "Modificar Cursos (SCME-CU12)");
     }
 
-    @FXML
     private void handleBotonAsignarCurso(ActionEvent evento) {
-        mostrarAvisoModuloNoHabilitado("Asignar Curso (SCME-CU13)");
+        abrirVentanaModulo("/scme/vista/FXMLAsignarCursos.fxml","Asignar Curso (SCME-CU13)");
     }
 
-    @FXML
     private void handleBotonConsultarAsistencias(ActionEvent evento) {
-        mostrarAvisoModuloNoHabilitado("Consultar Asistencias (SCME-CU18)");
+        abrirVentanaModulo("/scme/vista/FXMLConsultarAsistencias.fxml", "Consultar Asistencias (SCME-CU18)");
     }
 
-    @FXML
     private void handleBotonModificarAsistencia(ActionEvent evento) {
-        mostrarAvisoModuloNoHabilitado("Modificar Asistencia (SCME-CU19)");
+        abrirVentanaModulo("/scme/vista/FXMLModificarAsistencia.fxml","Modificar Asistencia (SCME-CU19)");
     }
 
     @FXML

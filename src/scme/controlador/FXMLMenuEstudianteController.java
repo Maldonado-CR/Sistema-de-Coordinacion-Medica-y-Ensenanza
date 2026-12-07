@@ -48,9 +48,9 @@ public class FXMLMenuEstudianteController implements Initializable {
         }
     }
 
-    @FXML
     private void handleBotonConsultarCursos(ActionEvent evento) {
-        mostrarAvisoModuloNoHabilitado("Consultar Cursos (SCME-CU11)");
+        abrirVentanaModulo("/scme/vista/FXMLConsultarCursos.fxml",
+                "Consultar Cursos (SCME-CU11)");
     }
 
     @FXML
@@ -71,9 +71,9 @@ public class FXMLMenuEstudianteController implements Initializable {
                 "Añadir Constancia (SCME-CU20)");
     }
 
-    @FXML
     private void handleBotonVisualizarNotificacion(ActionEvent evento) {
-        mostrarAvisoModuloNoHabilitado("Visualizar Notificación (SCME-CU25)");
+        abrirVentanaModulo("/scme/vista/FXMLVisualizarNotificacion.fxml",
+                "Visualizar Notificación (SCME-CU25)");
     }
 
     @FXML

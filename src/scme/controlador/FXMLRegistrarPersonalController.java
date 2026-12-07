@@ -67,11 +67,6 @@ public class FXMLRegistrarPersonalController implements Initializable {
         cargarCatalogoRoles();
     }
 
-    /**
-     * Recibe los datos del administrador autenticado que ejecuta el registro.
-     *
-     * @param usuarioSesion Usuario en sesión.
-     */
     public void inicializarUsuario(Usuario usuarioSesion) {
         this.usuarioSesion = usuarioSesion;
     }
