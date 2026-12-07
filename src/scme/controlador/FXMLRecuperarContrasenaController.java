@@ -27,7 +27,7 @@ import nutricionalappfx.utilidades.Utilidades;
 import scme.SCME;
 import scme.dominio.RecuperacionContrasenaDM;
 import scme.dominio.pojo.OperacionResultado;
-import scme.modelo.dao.RecuperacionDAO;
+import scme.modelo.dao.RecuperacionContraseniaDAO;
 
 /**
  * FXML Controller class
@@ -57,7 +57,7 @@ public class FXMLRecuperarContrasenaController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        recuperacionDM = new RecuperacionContrasenaDM(new RecuperacionDAO());
+        recuperacionDM = new RecuperacionContrasenaDM(new RecuperacionContraseniaDAO());
         lbMensaje.setText("");
     }
 

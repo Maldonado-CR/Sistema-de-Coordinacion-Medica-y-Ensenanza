@@ -139,6 +139,9 @@ public final class ConstantesMensajesSistema {
 
     public static final String ESTADO_CUENTA_INVALIDO = "Estado de cuenta no válido. "
             + "Contacta al administrador.";
+    
+    public static final String ERROR_ACTUALIZAR_CONTRASENA = "Error al actualizar la "
+            + "contraseña en la base de datos, inténtelo más tarde.";
 
     private ConstantesMensajesSistema() {
     }

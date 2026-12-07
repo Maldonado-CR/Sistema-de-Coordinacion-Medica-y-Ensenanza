@@ -5,6 +5,7 @@
 package scme.dominio.contrato;
 
 import scme.dominio.pojo.Usuario;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -12,7 +13,14 @@ import scme.dominio.pojo.Usuario;
  */
 public interface IRecuperacionRepositorio {
     
-    Usuario obtenerUsuarioPorCorreo(String correo) throws RuntimeException;
-    
-    boolean actualizarPassword(int idUsuario, String nuevaPasswordCifrada) throws RuntimeException;
+    /**
+     * Busca la información básica de un usuario a partir de su correo electrónico.
+     */
+    public Usuario obtenerUsuarioPorCorreo(String correo) throws BaseDatosException;
+
+    /**
+     * Actualiza la contraseña cifrada del usuario, reinicia intentos fallidos y reactiva la cuenta.
+     */
+    public boolean actualizarPassword(int idUsuario, String nuevaPasswordCifrada)
+            throws BaseDatosException;
 }
