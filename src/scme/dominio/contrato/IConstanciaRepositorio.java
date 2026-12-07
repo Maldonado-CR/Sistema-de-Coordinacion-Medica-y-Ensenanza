@@ -16,7 +16,6 @@ import scme.modelo.excepciones.BaseDatosException;
 public interface IConstanciaRepositorio {
     
     OperacionResultado registrarConstancia(Constancia constancia) throws BaseDatosException;
-;
     
     OperacionResultado validarConstancia(Constancia constancia) throws BaseDatosException;
     

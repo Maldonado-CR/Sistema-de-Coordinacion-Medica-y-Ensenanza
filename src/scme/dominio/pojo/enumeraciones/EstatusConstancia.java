@@ -24,6 +24,21 @@ public enum EstatusConstancia {
         return descripcion;
     }
     
+    public static EstatusConstancia obtenerPorDescripcion(String descripcion) {
+        EstatusConstancia estatusEncontrado = null;
+        
+        if (descripcion != null) {
+            for (EstatusConstancia estatusActual : values()) {
+                if (estatusActual.getDescripcion().equalsIgnoreCase(descripcion.trim())) {
+                    estatusEncontrado = estatusActual;
+                    break;
+                }
+            }
+        }
+        
+        return estatusEncontrado;
+    }
+    
     @Override
     public String toString() {
         return descripcion;

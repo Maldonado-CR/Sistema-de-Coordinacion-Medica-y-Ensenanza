@@ -21,16 +21,6 @@ public class AsignacionTutor {
     
     public AsignacionTutor() {}
 
-    public AsignacionTutor(int idAsignacionTutor, Date fechaInicio, Date fechaFin, 
-            String estatus, int idEstudiante, int idPersonalTutor) {
-        this.idAsignacionTutor = idAsignacionTutor;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.estatus = estatus;
-        this.idEstudiante = idEstudiante;
-        this.idPersonalTutor = idPersonalTutor;
-    }
-
     public int getIdAsignacionTutor() {
         return idAsignacionTutor;
     }

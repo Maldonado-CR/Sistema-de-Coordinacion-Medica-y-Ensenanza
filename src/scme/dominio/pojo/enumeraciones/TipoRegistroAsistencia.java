@@ -22,11 +22,24 @@ public enum TipoRegistroAsistencia {
     public String getDescripcion() {
         return descripcion;
     }
+    
+    public static TipoRegistroAsistencia obtenerPorDescripcion(String descripcion) {
+        TipoRegistroAsistencia tipoEncontrado = null;
+        
+        if (descripcion != null) {
+            for (TipoRegistroAsistencia tipoActual : values()) {
+                if (tipoActual.getDescripcion().equalsIgnoreCase(descripcion.trim())) {
+                    tipoEncontrado = tipoActual;
+                    break;
+                }
+            }
+        }
+        
+        return tipoEncontrado;
+    }
 
     @Override
     public String toString() {
         return descripcion;
-    }
-    
-    
+    } 
 }

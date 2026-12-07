@@ -253,6 +253,69 @@ public final class ConstantesMensajesSistema {
     
     public static final String ERROR_REGISTRAR_DOCUMENTO = "No se pudo registrar el documento "
             + "generado, inténtelo nuevamente.";
+    
+    public static final String CAMPOS_OBLIGATORIOS_ESTUDIANTE = "Debe completar todos los "
+            + "campos obligatorios del estudiante.";
+    
+    public static final String MATRICULA_FORMATO_INVALIDO = "La matrícula debe iniciar con "
+            + "la letra 'S' mayúscula seguida exactamente de 8 dígitos (ejemplo: S24013296).";
+    
+    public static final String MATRICULA_DUPLICADA = "La matrícula ingresada ya se encuentra "
+            + "registrada en el sistema.";
+    
+    public static final String FECHAS_ESTANCIA_INVALIDAS = "La fecha de egreso debe ser "
+            + "posterior a la fecha de ingreso.";
+    
+    public static final String CAMPOS_OBLIGATORIOS_ASIGNACION_TUTOR = "Debe seleccionar "
+            + "un estudiante, un tutor y la fecha de inicio de la asignación.";
+    
+    public static final String FECHAS_ASIGNACION_TUTOR_INVALIDAS  = "La fecha de fin "
+            + "de la asignación debe ser posterior a la fecha de inicio.";
+    
+    public static final String TUTOR_SIN_CUPO = "El tutor seleccionado ya alcanzó el "
+            + "límite máximo de 20 estudiantes asignados.";
+    
+    public static final String CAMPOS_OBLIGATORIOS_ASISTENCIA = "Debe completar todos "
+            + "los datos obligatorios para registrar la asistencia.";
+
+    public static final String TIPO_REGISTRO_ASISTENCIA_INVALIDO = "El tipo de registro "
+            + "debe ser 'Entrada' o 'Salida'.";
+
+    public static final String ORIGEN_ASISTENCIA_INVALIDO = "El origen de la asistencia "
+            + "debe ser 'Normal' o 'Extemporánea'.";
+
+    public static final String DATOS_EXTEMPORANEA_OBLIGATORIOS = "Para una asistencia "
+            + "extemporánea debe indicar la fecha y hora, el motivo y el usuario "
+            + "administrativo responsable.";
+
+    public static final String ASISTENCIA_ENTRADA_DUPLICADA = "El estudiante ya cuenta "
+            + "con una entrada registrada pendiente de salida.";
+
+    public static final String ASISTENCIA_SALIDA_SIN_ENTRADA = "No se puede registrar "
+            + "una salida sin haber registrado previamente una entrada.";
+    
+    public static final String CAMPOS_OBLIGATORIOS_CONSTANCIA = "Debe seleccionar el "
+            + "curso inscrito y el archivo PDF de la constancia.";
+
+    public static final String FORMATO_ARCHIVO_PDF_INVALIDO = "El archivo seleccionado "
+            + "debe estar exclusivamente en formato PDF (.pdf).";
+
+    public static final String ARCHIVO_CONSTANCIA_NO_ENCONTRADO = "No se encontró el "
+            + "archivo seleccionado en la ruta especificada.";
+
+    public static final String TAMANO_ARCHIVO_PDF_EXCEDIDO = "El archivo PDF no debe "
+            + "exceder el límite máximo de 10 MB.";
+
+    public static final String DATOS_VALIDACION_CONSTANCIA_INVALIDOS = "Debe seleccionar "
+            + "una constancia válida y un revisor autorizado.";
+
+    public static final String ESTATUS_VALIDACION_INVALIDO = "El dictamen de la "
+            + "constancia debe ser 'Aprobada' o 'Rechazada'.";
+    
+    public static final String CONSTANCIA_VALIDADA_SIN_CORREO = "El dictamen de la "
+            + "constancia se registró correctamente, pero no se pudo enviar la "
+            + "notificación por correo electrónico.";
+    
     private ConstantesMensajesSistema() {
     }
 }

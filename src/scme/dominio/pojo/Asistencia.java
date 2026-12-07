@@ -22,17 +22,6 @@ public class Asistencia {
     
     public Asistencia() {}
 
-    public Asistencia(int idAsistencia, String tipoRegistro, String origen, Timestamp fechaHora, 
-            String motivoExtemporanea, int idEstudiante, Integer idUsuarioAdminRegistro) {
-        this.idAsistencia = idAsistencia;
-        this.tipoRegistro = tipoRegistro;
-        this.origen = origen;
-        this.fechaHora = fechaHora;
-        this.motivoExtemporanea = motivoExtemporanea;
-        this.idEstudiante = idEstudiante;
-        this.idUsuarioAdminRegistro = idUsuarioAdminRegistro;
-    }
-
     public int getIdAsistencia() {
         return idAsistencia;
     }
