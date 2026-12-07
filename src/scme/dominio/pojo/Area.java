@@ -19,14 +19,6 @@ public class Area {
     public Area() {
     }
 
-    public Area(int idArea, String nombreArea, String descripcion, int capacidadMaxima, String estatus) {
-        this.idArea = idArea;
-        this.nombreArea = nombreArea;
-        this.descripcion = descripcion;
-        this.capacidadMaxima = capacidadMaxima;
-        this.estatus = estatus;
-    }
-
     public int getIdArea() {
         return idArea;
     }

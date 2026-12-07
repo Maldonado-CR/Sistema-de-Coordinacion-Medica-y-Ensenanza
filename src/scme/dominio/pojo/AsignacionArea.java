@@ -23,18 +23,6 @@ public class AsignacionArea {
     public AsignacionArea() {
     }
 
-    public AsignacionArea(int idAsignacionArea, String periodo, String fechaInicio, String fechaFin, String estatus, int idEstudiante, String nombreEstudiante, int idArea, String nombreArea) {
-        this.idAsignacionArea = idAsignacionArea;
-        this.periodo = periodo;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.estatus = estatus;
-        this.idEstudiante = idEstudiante;
-        this.nombreEstudiante = nombreEstudiante;
-        this.idArea = idArea;
-        this.nombreArea = nombreArea;
-    }
-
     public int getIdAsignacionArea() {
         return idAsignacionArea;
     }

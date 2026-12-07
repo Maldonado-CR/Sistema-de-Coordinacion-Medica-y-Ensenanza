@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import scme.dominio.contrato.ICursoRepositorio;
@@ -23,11 +24,14 @@ public class CursoDAO implements ICursoRepositorio {
 
     private static final Logger LOGGER = Logger.getLogger(CursoDAO.class.getName());
 
+    private static final int VALOR_INICIAL_PARAMETRO = 1;
+    private static final int COLUMNA_LLAVE_GENERADA = 1;
+    private static final int ID_INVALIDO = 0;
+    private static final int CONTEO_VACIO = 0;
     private static final int DIVISOR_CLAVE_CURSO = 100000;
     private static final String PREFIJO_CLAVE_CURSO = "CUR-";
     private static final String TABLA_CURSOS = "cursos";
-    private static final String ACCION_REGISTRAR_CURSO = "Registrar Curso ";
-    private static final int VALOR_INICIAL_PARAMETRO = 1;
+    private static final String ACCION_REGISTRAR_CURSO = "Registrar Curso (CU10)";
 
     @Override
     public boolean existeCursoEnPeriodo(String nombreCurso, String periodo) {
@@ -73,8 +77,9 @@ public class CursoDAO implements ICursoRepositorio {
     @Override
     public boolean registrarCurso(Curso curso, int idUsuarioEjecutor) {
         Connection conexion = null;
-        String consultaCurso = "INSERT INTO cursos (claveCurso, nombreCurso, horario, periodo, "
-                + "cupoMaximo, estatus) VALUES (?, ?, ?, ?, ?, ?)";
+        String consultaCurso = "INSERT INTO cursos (claveCurso, nombreCurso, descripcion, "
+                + "horario, periodo, cupoMaximo, estatus, idPersonalTutor) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         String consultaBitacora = "INSERT INTO bitacora (accion, tablaAfectada, "
                 + "idRegistroAfectado, detalle, idUsuario) VALUES (?, ?, ?, ?, ?)";
         try {
@@ -85,21 +90,29 @@ public class CursoDAO implements ICursoRepositorio {
                     ? curso.getClaveCurso().trim()
                     : PREFIJO_CLAVE_CURSO + (System.currentTimeMillis() % DIVISOR_CLAVE_CURSO);
 
-            int idCursoGenerado;
+            int idCursoGenerado = ID_INVALIDO;
             try (PreparedStatement sentenciaCurso = conexion.prepareStatement(
                     consultaCurso, Statement.RETURN_GENERATED_KEYS)) {
                 int indiceParametro = VALOR_INICIAL_PARAMETRO;
                 sentenciaCurso.setString(indiceParametro++, claveGenerada);
                 sentenciaCurso.setString(indiceParametro++, curso.getNombreCurso().trim());
+                sentenciaCurso.setString(indiceParametro++, curso.getDescripcion());
                 sentenciaCurso.setString(indiceParametro++, curso.getHorario());
                 sentenciaCurso.setString(indiceParametro++, curso.getPeriodo().trim());
                 sentenciaCurso.setInt(indiceParametro++, curso.getCupoMaximo());
                 sentenciaCurso.setString(indiceParametro++, curso.getEstatus());
+
+                Integer idTutor = curso.getIdPersonalTutor();
+                if (idTutor != null && idTutor > ID_INVALIDO) {
+                    sentenciaCurso.setInt(indiceParametro++, idTutor);
+                } else {
+                    sentenciaCurso.setNull(indiceParametro++, Types.INTEGER);
+                }
                 sentenciaCurso.executeUpdate();
 
                 try (ResultSet llavesGeneradas = sentenciaCurso.getGeneratedKeys()) {
                     if (llavesGeneradas.next()) {
-                        idCursoGenerado = llavesGeneradas.getInt(1);
+                        idCursoGenerado = llavesGeneradas.getInt(COLUMNA_LLAVE_GENERADA);
                     } else {
                         throw new SQLException("No se generó el identificador del curso.");
                     }

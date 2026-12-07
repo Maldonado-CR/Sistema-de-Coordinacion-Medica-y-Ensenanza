@@ -9,8 +9,8 @@ package scme.dominio.pojo;
  * @author cinth
  */
 public class Personal {
-    private Integer idPersonal;
-    private Integer idUsuario;
+    private int idPersonal;
+    private int idUsuario;
     private String noPersonal;
     private String nombre;
     private String apellidoPaterno;
@@ -23,48 +23,27 @@ public class Personal {
     private int cupoTutorados;
     private boolean esDisponible;
     private String fechaContratacion;
-    private Integer idRol;
+    private int idRol;
     private String rol;
-    private Integer idEstatus;
+    private int idEstatus;
     private String estatus;
 
     public Personal() {
     }
 
-    public Personal(Integer idPersonal, Integer idUsuario, String noPersonal, String nombre, String apellidoPaterno, String apellidoMaterno, String correo, String password, String puesto, Integer idArea, String nombreArea, int cupoTutorados, boolean esDisponible, String fechaContratacion, Integer idRol, String rol, Integer idEstatus, String estatus) {
-        this.idPersonal = idPersonal;
-        this.idUsuario = idUsuario;
-        this.noPersonal = noPersonal;
-        this.nombre = nombre;
-        this.apellidoPaterno = apellidoPaterno;
-        this.apellidoMaterno = apellidoMaterno;
-        this.correo = correo;
-        this.password = password;
-        this.puesto = puesto;
-        this.idArea = idArea;
-        this.nombreArea = nombreArea;
-        this.cupoTutorados = cupoTutorados;
-        this.esDisponible = esDisponible;
-        this.fechaContratacion = fechaContratacion;
-        this.idRol = idRol;
-        this.rol = rol;
-        this.idEstatus = idEstatus;
-        this.estatus = estatus;
-    }
-
-    public Integer getIdPersonal() {
+    public int getIdPersonal() {
         return idPersonal;
     }
 
-    public void setIdPersonal(Integer idPersonal) {
+    public void setIdPersonal(int idPersonal) {
         this.idPersonal = idPersonal;
     }
 
-    public Integer getIdUsuario() {
+    public int getIdUsuario() {
         return idUsuario;
     }
 
-    public void setIdUsuario(Integer idUsuario) {
+    public void setIdUsuario(int idUsuario) {
         this.idUsuario = idUsuario;
     }
 
@@ -164,11 +143,11 @@ public class Personal {
         this.fechaContratacion = fechaContratacion;
     }
 
-    public Integer getIdRol() {
+    public int getIdRol() {
         return idRol;
     }
 
-    public void setIdRol(Integer idRol) {
+    public void setIdRol(int idRol) {
         this.idRol = idRol;
     }
 
@@ -180,11 +159,11 @@ public class Personal {
         this.rol = rol;
     }
 
-    public Integer getIdEstatus() {
+    public int getIdEstatus() {
         return idEstatus;
     }
 
-    public void setIdEstatus(Integer idEstatus) {
+    public void setIdEstatus(int idEstatus) {
         this.idEstatus = idEstatus;
     }
 

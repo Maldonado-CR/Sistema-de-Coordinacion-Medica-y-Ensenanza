@@ -42,7 +42,7 @@ public class GuardiaDAO implements IGuardiaRepositorio {
     public List<Estudiante> obtenerEstudiantesConAreaVigente() {
         List<Estudiante> estudiantes = new ArrayList<Estudiante>();
         String consulta = "SELECT DISTINCT e.idEstudiante, e.matricula, u.idUsuario, u.nombre, "
-                + "u.apellidoPaterno, u.apellidoMaterno "
+                + "u.apellidoPaterno, u.apellidoMaterno, u.correo "
                 + "FROM estudiantes e "
                 + "INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
                 + "INNER JOIN asignacionesAreas aa ON e.idEstudiante = aa.idEstudiante "
@@ -61,6 +61,7 @@ public class GuardiaDAO implements IGuardiaRepositorio {
                     estudiante.setNombre(resultado.getString("nombre"));
                     estudiante.setApellidoPaterno(resultado.getString("apellidoPaterno"));
                     estudiante.setApellidoMaterno(resultado.getString("apellidoMaterno"));
+                    estudiante.setCorreo(resultado.getString("correo"));
                     estudiantes.add(estudiante);
                 }
             }
