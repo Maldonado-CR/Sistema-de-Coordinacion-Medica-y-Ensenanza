@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="460.0" prefWidth="520.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLRegistrarAsistenciaController">
+<AnchorPane prefHeight="460.0" prefWidth="520.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLRegistrarAsistenciaController">
    <children>
       <VBox spacing="18.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
          <padding>
@@ -56,10 +56,10 @@
             <HBox alignment="CENTER_RIGHT" spacing="12.0">
                <VBox.margin><Insets top="6.0" /></VBox.margin>
                <children>
-                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cerrar" textFill="#334155">
+                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#manejarBotonCancelar" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cerrar" textFill="#334155">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
-                  <Button fx:id="btnRegistrarAsistencia" mnemonicParsing="false" onAction="" prefHeight="38.0" prefWidth="165.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Marcar Asistencia" textFill="WHITE">
+                  <Button fx:id="btnRegistrarAsistencia" mnemonicParsing="false" onAction="#manejarBotonRegistrarAsistencia" prefHeight="38.0" prefWidth="165.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Marcar Asistencia" textFill="WHITE">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
                </children>

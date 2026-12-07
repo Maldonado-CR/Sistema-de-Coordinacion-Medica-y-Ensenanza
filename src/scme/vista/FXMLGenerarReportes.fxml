@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="600.0" prefWidth="840.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLGenerarReportesController">
+<AnchorPane prefHeight="600.0" prefWidth="840.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLGenerarReportesController">
    <children>
       <VBox spacing="16.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
          <padding>
@@ -63,7 +63,7 @@
                   </VBox>
                   <VBox alignment="BOTTOM_RIGHT" GridPane.columnIndex="3">
                      <children>
-                        <Button fx:id="btnGenerarVista" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#accionGenerarVista" prefHeight="35.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Generar" textFill="WHITE">
+                        <Button fx:id="btnGenerarVista" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#manejarBotonGenerarVista" prefHeight="35.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Generar" textFill="WHITE">
                            <font><Font name="System Bold" size="13.0" /></font>
                         </Button>
                      </children>
@@ -83,10 +83,10 @@
             </TableView>
             <HBox alignment="CENTER_RIGHT" spacing="12.0">
                <children>
-                  <Button fx:id="btnRegresar" mnemonicParsing="false" onAction="" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Regresar" textFill="#334155">
+                  <Button fx:id="btnRegresar" mnemonicParsing="false" onAction="#manejarBotonRegresar" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Regresar" textFill="#334155">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
-                  <Button fx:id="btnExportarPDF" mnemonicParsing="false" onAction="" prefHeight="38.0" prefWidth="160.0" style="-fx-background-color: #0F172A; -fx-background-radius: 6; -fx-cursor: hand;" text="Exportar a PDF" textFill="WHITE">
+                  <Button fx:id="btnExportarPDF" mnemonicParsing="false" onAction="#manejarBotonExportarPdf" prefHeight="38.0" prefWidth="160.0" style="-fx-background-color: #0F172A; -fx-background-radius: 6; -fx-cursor: hand;" text="Exportar a PDF" textFill="WHITE">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
                </children>

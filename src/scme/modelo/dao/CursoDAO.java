@@ -10,6 +10,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import scme.dominio.contrato.ICursoRepositorio;
@@ -171,5 +173,41 @@ public class CursoDAO implements ICursoRepositorio {
                 LOGGER.log(Level.WARNING, "No se pudo cerrar la conexión correctamente.", excepcionCierre);
             }
         }
+    }
+
+    @Override
+    public List<Curso> obtenerCursosActivos() throws BaseDatosException {
+        List<Curso> cursos = new ArrayList<>();
+        String consulta = "SELECT idCurso, claveCurso, nombreCurso, "
+                + "descripcion, horario, periodo, cupoMaximo, estatus, "
+                + "idPersonalTutor FROM cursos ORDER BY nombreCurso ASC";
+
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+                PreparedStatement sentencia = conexion.prepareStatement(consulta);
+                ResultSet resultado = sentencia.executeQuery()) {
+
+            while (resultado.next()) {
+                Curso curso = new Curso();
+                curso.setIdCurso(resultado.getInt("idCurso"));
+                curso.setClaveCurso(resultado.getString("claveCurso"));
+                curso.setNombreCurso(resultado.getString("nombreCurso"));
+                curso.setDescripcion(resultado.getString("descripcion"));
+                curso.setHorario(resultado.getString("horario"));
+                curso.setPeriodo(resultado.getString("periodo"));
+                curso.setCupoMaximo(resultado.getInt("cupoMaximo"));
+                curso.setEstatus(resultado.getString("estatus"));
+                curso.setIdPersonalTutor(
+                        (Integer) resultado.getObject("idPersonalTutor"));
+                cursos.add(curso);
+            }
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE,
+                    ConstantesMensajesSistema.ERROR_CARGAR_CATALOGOS,
+                    excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS,
+                    excepcion);
+        }
+        return cursos;
     }
 }

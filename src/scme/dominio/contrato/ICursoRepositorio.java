@@ -4,6 +4,7 @@
  */
 package scme.dominio.contrato;
 
+import java.util.List;
 import scme.dominio.pojo.Curso;
 import scme.modelo.excepciones.BaseDatosException;
 
@@ -26,4 +27,6 @@ public interface ICursoRepositorio {
      * Inserta un nuevo curso académico o taller clínico en la base de datos.
      */
     public boolean registrarCurso(Curso curso, int idUsuarioEjecutor)throws BaseDatosException;
+    
+    List<Curso> obtenerCursosActivos() throws BaseDatosException;
 }

@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="440.0" prefWidth="560.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLAniadirConstanciaController">
+<AnchorPane prefHeight="440.0" prefWidth="560.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLAniadirConstanciaController">
    <children>
       <VBox spacing="18.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
          <padding>
@@ -41,7 +41,7 @@
                         <HBox spacing="10.0">
                            <children>
                               <TextField fx:id="txtRutaArchivo" editable="false" prefHeight="36.0" promptText="Ningún archivo seleccionado..." style="-fx-background-color: #F1F5F9;" HBox.hgrow="ALWAYS" />
-                              <Button fx:id="btnExaminar" mnemonicParsing="false" onAction="#accionSeleccionarPDF" prefHeight="36.0" prefWidth="120.0" style="-fx-background-color: #334155; -fx-background-radius: 6; -fx-cursor: hand;" text="Examinar PDF" textFill="WHITE">
+                              <Button fx:id="btnExaminar" mnemonicParsing="false" onAction="#manejarBotonExaminar" prefHeight="36.0" prefWidth="120.0" style="-fx-background-color: #334155; -fx-background-radius: 6; -fx-cursor: hand;" text="Examinar PDF" textFill="WHITE">
                                  <font><Font name="System Bold" size="12.0" /></font>
                               </Button>
                            </children>
@@ -56,10 +56,10 @@
             <HBox alignment="CENTER_RIGHT" spacing="12.0">
                <VBox.margin><Insets top="6.0" /></VBox.margin>
                <children>
-                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cancelar" textFill="#334155">
+                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#manejarBotonCancelar" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cancelar" textFill="#334155">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
-                  <Button fx:id="btnSubirConstancia" mnemonicParsing="false" onAction="" prefHeight="38.0" prefWidth="150.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Enviar Constancia" textFill="WHITE">
+                  <Button fx:id="btnSubirConstancia" mnemonicParsing="false" onAction="#manejarBotonSubirConstancia" prefHeight="38.0" prefWidth="150.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Enviar Constancia" textFill="WHITE">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
                </children>
