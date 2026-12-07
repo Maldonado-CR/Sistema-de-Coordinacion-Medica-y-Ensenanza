@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="540.0" prefWidth="640.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLModificarEstudianteController">
+<AnchorPane prefHeight="600.0" prefWidth="640.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLModificarEstudianteController">
    <children>
       <VBox spacing="18.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
          <padding>
@@ -33,13 +33,13 @@
             </VBox>
             <VBox spacing="6.0" style="-fx-background-color: #F1F5F9; -fx-padding: 12; -fx-background-radius: 8;">
                <children>
-                  <Label text="BUSCAR ESTUDIANTE POR MATRÍCULA O NOMBRE" textFill="#475569">
+                  <Label text="BUSCAR ESTUDIANTE POR MATRÍCULA" textFill="#475569">
                      <font><Font name="System Bold" size="11.0" /></font>
                   </Label>
                   <HBox spacing="10.0">
                      <children>
                         <TextField fx:id="txtBuscarMatricula" prefHeight="35.0" promptText="Ej. S24013286" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnBuscar" mnemonicParsing="false" prefHeight="35.0" prefWidth="90.0" style="-fx-background-color: #334155; -fx-background-radius: 6; -fx-cursor: hand;" text="Buscar" textFill="WHITE">
+                        <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#manejarBotonBuscar" prefHeight="35.0" prefWidth="90.0" style="-fx-background-color: #334155; -fx-background-radius: 6; -fx-cursor: hand;" text="Buscar" textFill="WHITE">
                            <font><Font name="System Bold" size="12.0" /></font>
                         </Button>
                      </children>
@@ -53,9 +53,10 @@
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                </columnConstraints>
                <rowConstraints>
-                  <RowConstraints minHeight="10.0" prefHeight="62.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" prefHeight="62.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" prefHeight="62.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
                </rowConstraints>
                <children>
                   <VBox spacing="5.0">
@@ -72,17 +73,29 @@
                   </VBox>
                   <VBox spacing="5.0" GridPane.columnSpan="2" GridPane.rowIndex="1">
                      <children>
-                        <Label text="Nombre Completo *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                        <TextField fx:id="txtNombreCompleto" prefHeight="35.0" />
+                        <Label text="Nombre(s) *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                        <TextField fx:id="txtNombre" prefHeight="35.0" />
                      </children>
                   </VBox>
                   <VBox spacing="5.0" GridPane.rowIndex="2">
+                     <children>
+                        <Label text="Apellido Paterno *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                        <TextField fx:id="txtApellidoPaterno" prefHeight="35.0" />
+                     </children>
+                  </VBox>
+                  <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                     <children>
+                        <Label text="Apellido Materno" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                        <TextField fx:id="txtApellidoMaterno" prefHeight="35.0" />
+                     </children>
+                  </VBox>
+                  <VBox spacing="5.0" GridPane.rowIndex="3">
                      <children>
                         <Label text="Correo Electrónico *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
                         <TextField fx:id="txtCorreo" prefHeight="35.0" />
                      </children>
                   </VBox>
-                  <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                  <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="3">
                      <children>
                         <Label text="Estatus en Unidad *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
                         <ComboBox fx:id="cmbEstatus" maxWidth="1.7976931348623157E308" prefHeight="35.0" />
@@ -93,10 +106,10 @@
             <HBox alignment="CENTER_RIGHT" spacing="12.0">
                <VBox.margin><Insets top="8.0" /></VBox.margin>
                <children>
-                  <Button fx:id="btnCancelar" mnemonicParsing="false" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cancelar" textFill="#334155">
+                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#manejarBotonCancelar" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cancelar" textFill="#334155">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
-                  <Button fx:id="btnGuardarCambios" mnemonicParsing="false" prefHeight="38.0" prefWidth="150.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Guardar Datos" textFill="WHITE">
+                  <Button fx:id="btnGuardarCambios" mnemonicParsing="false" onAction="#manejarBotonGuardarCambios" prefHeight="38.0" prefWidth="150.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Guardar Datos" textFill="WHITE">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
                </children>
