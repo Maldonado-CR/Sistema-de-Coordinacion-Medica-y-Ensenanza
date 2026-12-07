@@ -6,6 +6,7 @@ package scme.dominio.contrato;
 
 import scme.dominio.pojo.Asistencia;
 import scme.dominio.pojo.OperacionResultado;
+import scme.modelo.excepciones.BaseDatosException;
 
 /**
  *
@@ -13,7 +14,7 @@ import scme.dominio.pojo.OperacionResultado;
  */
 public interface IAsistenciaRepositorio {
     
-    OperacionResultado registrarAsistencia(Asistencia asistencia);
+    OperacionResultado registrarAsistencia(Asistencia asistencia) throws BaseDatosException;
     
-    String obtenerUltimoTipoRegistro(int idEstudiante);
+    String obtenerUltimoTipoRegistro(int idEstudiante) throws BaseDatosException;
 }

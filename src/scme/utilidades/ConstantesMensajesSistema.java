@@ -202,6 +202,11 @@ public final class ConstantesMensajesSistema {
     
     public static final String ERROR_ASIGNAR_TUTOR = "No se pudo completar la asignación del tutor. "
             + "Inténtelo más tarde.";
+    
+    public static final String ASISTENCIA_REGISTRADA = "La asistencia se registró correctamente.";
+    
+    public static final String ERROR_REGISTRAR_ASISTENCIA = "No se pudo completar el registro "
+            + "de la asistencia, inténtelo más tarde.";
     private ConstantesMensajesSistema() {
     }
 }

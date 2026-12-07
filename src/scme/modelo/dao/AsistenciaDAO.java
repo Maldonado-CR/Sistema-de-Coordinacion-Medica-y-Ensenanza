@@ -14,6 +14,8 @@ import scme.dominio.contrato.IAsistenciaRepositorio;
 import scme.dominio.pojo.Asistencia;
 import scme.dominio.pojo.OperacionResultado;
 import scme.modelo.ConexionBaseDatos;
+import scme.modelo.excepciones.BaseDatosException;
+import scme.utilidades.ConstantesMensajesSistema;
 
 /**
  *
@@ -22,18 +24,23 @@ import scme.modelo.ConexionBaseDatos;
 public class AsistenciaDAO implements IAsistenciaRepositorio {
     
     private static final Logger LOGGER = Logger.getLogger(AsistenciaDAO.class.getName());
+    private static final int SIN_FILAS = 0;
     private static final String ORIGEN_NORMAL = "Normal";
+    private static final String COLUMNA_TIPO_REGISTRO = "tipoRegistro";
+    private static final String LOG_ERROR_REGISTRO = "Error al registrar la asistencia del estudiante";
+    private static final String LOG_ERROR_ULTIMO_REGISTRO = "Error al consultar el último "
+            + "registro de asistencia";
 
     @Override
-    public OperacionResultado registrarAsistencia(Asistencia asistencia) {
-        OperacionResultado resultado = new OperacionResultado(true, "Error de conexión a la "
-                + "base de datos, intente más tarde.");
+    public OperacionResultado registrarAsistencia(Asistencia asistencia) throws BaseDatosException {
         
-        String consulta = "INSERT INTO asistencias (tipoRegistro, origen, fechaHora, "
+        OperacionResultado resultado = new OperacionResultado(true, ConstantesMensajesSistema.ERROR_REGISTRAR_ASISTENCIA);
+        
+        String consultaAsistencia = "INSERT INTO asistencias (tipoRegistro, origen, fechaHora, "
                 + "idEstudiante) VALUES (?, ?, NOW(), ?)";
 
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
-             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
+             PreparedStatement sentencia = conexion.prepareStatement(consultaAsistencia)) {
 
             sentencia.setString(1, asistencia.getTipoRegistro());
             sentencia.setString(2, ORIGEN_NORMAL);
@@ -41,35 +48,38 @@ public class AsistenciaDAO implements IAsistenciaRepositorio {
 
             int filasAfectadas = sentencia.executeUpdate();
             
-            if (filasAfectadas > 0) {
+            if (filasAfectadas > SIN_FILAS) {
                 resultado.setError(false);
-                resultado.setMensaje("Asistencia registrada correctamente.");
+                resultado.setMensaje(ConstantesMensajesSistema.ASISTENCIA_REGISTRADA);
             }
-        } catch (SQLException ex) {LOGGER.log(Level.SEVERE, "Error al registrar la "
-                + "asistencia del estudiante.",ex);
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, LOG_ERROR_REGISTRO, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
         }
         return resultado;
     }
 
     @Override
-    public String obtenerUltimoTipoRegistro(int idEstudiante) {
+    public String obtenerUltimoTipoRegistro(int idEstudiante) throws BaseDatosException {
         
         String ultimoTipo = null;
-        String consulta = "SELECT tipoRegistro FROM asistencias "
+        
+        String consultaTipoRegistro = "SELECT tipoRegistro FROM asistencias "
                 + "WHERE idEstudiante = ? "
                 + "ORDER BY fechaHora DESC LIMIT 1";
 
         try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
-             PreparedStatement sentencia = conexion.prepareStatement(consulta)) {
-            sentencia.setInt(1, idEstudiante);
+             PreparedStatement sentencia = conexion.prepareStatement(consultaTipoRegistro)) {
             
+            sentencia.setInt(1, idEstudiante);
             try (ResultSet resultados = sentencia.executeQuery()) {
                 if (resultados.next()) {
-                    ultimoTipo = resultados.getString("tipoRegistro");
+                    ultimoTipo = resultados.getString(COLUMNA_TIPO_REGISTRO);
                 }
             }
         } catch (SQLException ex) {
-            LOGGER.log(Level.SEVERE,"Error al consultar el último registro de asistencia.", ex);
+            LOGGER.log(Level.SEVERE,LOG_ERROR_ULTIMO_REGISTRO, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
         }
         return ultimoTipo;
     }
