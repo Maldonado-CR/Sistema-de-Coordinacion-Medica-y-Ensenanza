@@ -4,6 +4,7 @@
  */
 package scme.dominio;
 
+import java.util.List;
 import scme.dominio.contrato.ICursoRepositorio;
 import scme.dominio.pojo.Curso;
 import scme.dominio.pojo.OperacionResultado;
@@ -96,5 +97,9 @@ public class CursoDM {
         if (idTutor != null && idTutor <= ID_INVALIDO) {
             curso.setIdPersonalTutor(null);
         }
+    }
+    
+    public List<Curso> obtenerCursosActivos() throws BaseDatosException {
+        return contrato.obtenerCursosActivos();
     }
 }

@@ -393,6 +393,60 @@ public static final String ESTUDIANTE_SIN_AREA_VIGENTE = "El estudiante seleccio
             + "se actualizaron correctamente y se envió una notificación al nuevo correo "
             + "con las instrucciones para establecer su contraseña.";
     
+    public static final String TITULO_VALIDACION_DATOS = "Validación de Datos";
+
+    public static final String TITULO_REGISTRO_ESTUDIANTE = "Registro de Estudiante";
+
+    public static final String TITULO_BUSQUEDA_ESTUDIANTE = "Búsqueda de Estudiante";
+
+    public static final String TITULO_ACTUALIZACION_ESTUDIANTE =
+            "Actualización de Estudiante";
+
+    public static final String CRITERIO_BUSQUEDA_ESTUDIANTE_VACIO = "Ingrese una "
+            + "matrícula para buscar al estudiante.";
+
+    public static final String ESTUDIANTE_NO_ENCONTRADO = "No se encontró ningún "
+            + "estudiante registrado con la matrícula ingresada.";
+
+    public static final String BUSCAR_ESTUDIANTE_PRIMERO = "Primero debe buscar y "
+            + "cargar un estudiante antes de guardar cambios.";
+
+    public static final String ERROR_BUSCAR_ESTUDIANTE = "Error al consultar el "
+            + "estudiante por matrícula.";
+    
+    public static final String TITULO_ASIGNACION_TUTOR =
+            "Asignación de Tutor Clínico";
+    public static final String TITULO_REGISTRO_ASISTENCIA =
+            "Registro de Asistencia";
+    public static final String TITULO_CONSTANCIA = "Gestión de Constancias";
+    public static final String TITULO_VALIDACION_CONSTANCIA =
+            "Validación de Constancias";
+    public static final String TITULO_CALIFICACIONES =
+            "Asignación de Calificaciones";
+    public static final String TITULO_REPORTES = "Generación de Reportes";
+
+    public static final String SELECCIONAR_CONSTANCIA_VALIDAR =
+            "Seleccione una constancia pendiente antes de emitir un dictamen.";
+    public static final String MOTIVO_RECHAZO_OBLIGATORIO =
+            "Debe escribir el motivo o las observaciones al rechazar una "
+            + "constancia.";
+    public static final String ERROR_ABRIR_ARCHIVO_PDF =
+            "No se pudo abrir el archivo PDF seleccionado.";
+    public static final String SIN_CALIFICACIONES_PARA_GUARDAR =
+            "No hay calificaciones capturadas para guardar en este curso.";
+    public static final String CALIFICACIONES_GUARDADAS_EXITO =
+            "Las calificaciones capturadas se guardaron correctamente.";
+    public static final String ERROR_CARGAR_INSCRIPCIONES =
+            "Error al cargar los estudiantes inscritos en el curso.";
+    public static final String CAMPOS_OBLIGATORIOS_REPORTE =
+            "Debe seleccionar el tipo de reporte y el rango de fechas.";
+    public static final String FECHAS_REPORTE_INVALIDAS =
+            "La fecha de fin debe ser igual o posterior a la fecha de inicio.";
+    public static final String SIN_DATOS_REPORTE =
+            "Primero genere la vista previa del reporte antes de exportar.";
+    public static final String ERROR_EXPORTAR_PDF =
+            "No se pudo generar o exportar el archivo PDF.";
+    
     private ConstantesMensajesSistema() {
     }
 }

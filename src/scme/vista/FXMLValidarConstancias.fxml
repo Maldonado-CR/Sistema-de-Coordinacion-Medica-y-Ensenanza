@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="540.0" prefWidth="640.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLValidarConstanciasController">
+<AnchorPane prefHeight="540.0" prefWidth="640.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLValidarConstanciasController">
    <children>
       <VBox spacing="16.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
          <padding>
@@ -31,7 +31,7 @@
             <VBox spacing="6.0">
                <children>
                   <Label text="Constancia Pendiente de Revisión *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                  <ComboBox fx:id="cmbConstanciaPendiente" maxWidth="1.7976931348623157E308" onAction="#accionCargarDetalle" prefHeight="36.0" promptText="-- Seleccione solicitud pendiente --" />
+                  <ComboBox fx:id="cmbConstanciaPendiente" maxWidth="1.7976931348623157E308" onAction="#manejarSeleccionConstancia" prefHeight="36.0" promptText="-- Seleccione solicitud pendiente --" />
                </children>
             </VBox>
             <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-background-color: #F1F5F9; -fx-padding: 12; -fx-background-radius: 8;">
@@ -42,7 +42,7 @@
                         <Label fx:id="lblInfoCurso" text="Curso: --" textFill="#475569"><font><Font size="12.0" /></font></Label>
                      </children>
                   </VBox>
-                  <Button fx:id="btnVerDocumentoPDF" mnemonicParsing="false" onAction="#accionAbrirPDF" prefHeight="36.0" prefWidth="140.0" style="-fx-background-color: #0F172A; -fx-background-radius: 6; -fx-cursor: hand;" text="Abrir Archivo PDF" textFill="WHITE">
+                  <Button fx:id="btnVerDocumentoPDF" mnemonicParsing="false" onAction="#manejarBotonAbrirPdf" prefHeight="36.0" prefWidth="140.0" style="-fx-background-color: #0F172A; -fx-background-radius: 6; -fx-cursor: hand;" text="Abrir Archivo PDF" textFill="WHITE">
                      <font><Font name="System Bold" size="12.0" /></font>
                   </Button>
                </children>
@@ -57,13 +57,13 @@
             <HBox alignment="CENTER_RIGHT" spacing="12.0">
                <VBox.margin><Insets top="6.0" /></VBox.margin>
                <children>
-                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="" prefHeight="38.0" prefWidth="105.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cancelar" textFill="#334155">
+                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#manejarBotonCancelar" prefHeight="38.0" prefWidth="105.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cancelar" textFill="#334155">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
-                  <Button fx:id="btnRechazar" mnemonicParsing="false" onAction="" prefHeight="38.0" prefWidth="125.0" style="-fx-background-color: #DC2626; -fx-background-radius: 6; -fx-cursor: hand;" text="Rechazar" textFill="WHITE">
+                  <Button fx:id="btnRechazar" mnemonicParsing="false" onAction="#manejarBotonRechazar" prefHeight="38.0" prefWidth="125.0" style="-fx-background-color: #DC2626; -fx-background-radius: 6; -fx-cursor: hand;" text="Rechazar" textFill="WHITE">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
-                  <Button fx:id="btnAprobar" mnemonicParsing="false" onAction="" prefHeight="38.0" prefWidth="135.0" style="-fx-background-color: #16A34A; -fx-background-radius: 6; -fx-cursor: hand;" text="Aprobar" textFill="WHITE">
+                  <Button fx:id="btnAprobar" mnemonicParsing="false" onAction="#manejarBotonAprobar" prefHeight="38.0" prefWidth="135.0" style="-fx-background-color: #16A34A; -fx-background-radius: 6; -fx-cursor: hand;" text="Aprobar" textFill="WHITE">
                      <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
                </children>
@@ -72,4 +72,3 @@
       </VBox>
    </children>
 </AnchorPane>
-
