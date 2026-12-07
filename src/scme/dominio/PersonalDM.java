@@ -186,4 +186,8 @@ public class PersonalDM {
             personal.setCupoTutorados(SIN_CUPO_TUTORADOS);
         }
     }
+    
+    public List<Personal> obtenerTodoElPersonal() throws BaseDatosException {
+        return contrato.obtenerTodoElPersonal();
+    }
 }

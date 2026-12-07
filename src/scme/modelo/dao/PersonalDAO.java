@@ -313,6 +313,34 @@ public class PersonalDAO implements IPersonalRepositorio{
         }
         return idPersonalGenerado;
     }
+    
+    @Override
+    public List<Personal> obtenerTodoElPersonal() throws BaseDatosException {
+        List<Personal> listaPersonal = new ArrayList<Personal>();
+        String consulta = "SELECT p.idPersonal, p.noPersonal, p.puesto, p.idArea, "
+                + "a.nombreArea, p.cupoTutorados, p.disponible, p.fechaContratacion, "
+                + "u.idUsuario, u.nombre, u.apellidoPaterno, u.apellidoMaterno, "
+                + "u.correo, u.idRol, r.rol, u.idEstatus, e.estatus "
+                + "FROM personal p "
+                + "INNER JOIN usuarios u ON p.idUsuario = u.idUsuario "
+                + "INNER JOIN roles r ON u.idRol = r.idRol "
+                + "INNER JOIN estatusUsuario e ON u.idEstatus = e.idEstatus "
+                + "LEFT JOIN areas a ON p.idArea = a.idArea "
+                + "ORDER BY u.nombre ASC, u.apellidoPaterno ASC";
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+             PreparedStatement sentencia = conexion.prepareStatement(consulta);
+             ResultSet resultado = sentencia.executeQuery()) {
+            while (resultado.next()) {
+                listaPersonal.add(mapearPersonal(resultado));
+            }
+        } catch (SQLException excepcion) {
+            LOGGER.log(Level.SEVERE,
+                    "Error al obtener la lista del personal registrado.", excepcion);
+            throw new BaseDatosException(
+                    ConstantesMensajesSistema.ERROR_CARGAR_DATOS_FORMULARIO, excepcion);
+        }
+        return listaPersonal;
+    }
 
     private Personal mapearPersonal(ResultSet resultado) throws SQLException {
         Personal personal = new Personal();

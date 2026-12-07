@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="580.0" prefWidth="840.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLConsultarHorarioController">
+<AnchorPane prefHeight="580.0" prefWidth="840.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLConsultarHorarioController">
    <children>
       <VBox spacing="18.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
          <padding>
@@ -31,9 +31,9 @@
             </VBox>
             <HBox alignment="CENTER_LEFT" spacing="12.0">
                <children>
-                  <TextField fx:id="txtBuscar" prefHeight="36.0" promptText="Buscar por matrícula o nombre del estudiante..." HBox.hgrow="ALWAYS" />
+                  <TextField fx:id="txtBuscar" onAction="#handleBotonFiltrar" prefHeight="36.0" promptText="Buscar por matrícula o nombre del estudiante..." HBox.hgrow="ALWAYS" />
                   <ComboBox fx:id="cmbFiltroEstado" prefHeight="36.0" prefWidth="170.0" promptText="Estado de guardia" />
-                  <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#accionBuscar" prefHeight="36.0" prefWidth="100.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Filtrar" textFill="WHITE">
+                  <Button mnemonicParsing="false" onAction="#handleBotonFiltrar" prefHeight="36.0" prefWidth="100.0" style="-fx-background-color: #2563EB; -fx-background-radius: 6; -fx-cursor: hand;" text="Filtrar" textFill="WHITE">
                      <font><Font name="System Bold" size="12.0" /></font>
                   </Button>
                </children>
@@ -53,8 +53,8 @@
             </TableView>
             <HBox alignment="CENTER_RIGHT" spacing="12.0">
                <children>
-                  <Button fx:id="btnRegresar" mnemonicParsing="false" onAction="#accionRegresar" prefHeight="36.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Regresar" textFill="#334155">
-                     <font><Font name="System Bold" size="12.0" /></font>
+                  <Button mnemonicParsing="false" onAction="#handleBotonRegresar" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Regresar" textFill="#334155">
+                     <font><Font name="System Bold" size="13.0" /></font>
                   </Button>
                </children>
             </HBox>
