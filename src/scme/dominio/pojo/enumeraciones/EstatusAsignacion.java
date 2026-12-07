@@ -10,8 +10,8 @@ package scme.dominio.pojo.enumeraciones;
  */
 public enum EstatusAsignacion {
     VIGENTE("Vigente"),
-    FINALIZADA("Finalizada"),
-    COMPLETADA("Completada");
+    CONCLUIDA("Concluida");
+
 
     private final String descripcion;
 
@@ -21,6 +21,19 @@ public enum EstatusAsignacion {
 
     public String getDescripcion() {
         return descripcion;
+    }
+
+    public static EstatusAsignacion obtenerPorDescripcion(String descripcion) {
+        EstatusAsignacion estatusEncontrado = null;
+        if (descripcion != null) {
+            for (EstatusAsignacion estatusActual : values()) {
+                if (estatusActual.getDescripcion().equalsIgnoreCase(descripcion.trim())) {
+                    estatusEncontrado = estatusActual;
+                    break;
+                }
+            }
+        }
+        return estatusEncontrado;
     }
 
     @Override

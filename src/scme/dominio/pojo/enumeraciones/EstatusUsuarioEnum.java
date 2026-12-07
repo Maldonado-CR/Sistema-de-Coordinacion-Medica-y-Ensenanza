@@ -28,4 +28,20 @@ public enum EstatusUsuarioEnum {
     public String getNombre() {
         return nombre;
     }
+    
+    public static EstatusUsuarioEnum obtenerPorId(int idEstatus) {
+        EstatusUsuarioEnum estatusEncontrado = null;
+        for (EstatusUsuarioEnum estatusActual : values()) {
+            if (estatusActual.getIdEstatus() == idEstatus) {
+                estatusEncontrado = estatusActual;
+                break;
+            }
+        }
+        return estatusEncontrado;
+    }
+
+    @Override
+    public String toString() {
+        return nombre;
+    }
 }
