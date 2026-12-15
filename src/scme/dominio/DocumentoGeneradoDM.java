@@ -5,9 +5,13 @@
 package scme.dominio;
 
 import java.io.File;
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
 import scme.dominio.contrato.IDocumentoGeneradoRepositorio;
 import scme.dominio.pojo.DocumentoGenerado;
 import scme.dominio.pojo.OperacionResultado;
+import scme.dominio.pojo.enumeraciones.TipoReporte;
 import scme.modelo.excepciones.BaseDatosException;
 import scme.utilidades.ConstantesMensajesSistema;
 import scme.utilidades.Utilidades;
@@ -52,6 +56,19 @@ public class DocumentoGeneradoDM {
         }
 
         return resultado;
+    }
+    
+    public List<String[]> obtenerDatosReporte(TipoReporte tipoReporte, Date fechaInicio, 
+            Date fechaFin) throws BaseDatosException {
+        
+        List<String[]> filas = new ArrayList<>();
+        
+        if (tipoReporte != null && fechaInicio != null && fechaFin != null && 
+                !fechaFin.before(fechaInicio)) {
+            filas = contrato.obtenerDatosReporte(tipoReporte, fechaInicio, fechaFin);
+        }
+        
+        return filas;
     }
 
     private boolean sonDatosDocumentoValidos(DocumentoGenerado documento) {

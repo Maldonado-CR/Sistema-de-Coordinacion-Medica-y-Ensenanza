@@ -16,6 +16,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import scme.dominio.contrato.IPersonalRepositorio;
 import scme.dominio.pojo.Personal;
+import scme.dominio.pojo.enumeraciones.EstatusAsignacion;
 import scme.dominio.pojo.enumeraciones.EstatusUsuarioEnum;
 import scme.dominio.pojo.enumeraciones.Rol;
 import scme.modelo.ConexionBaseDatos;
@@ -41,6 +42,7 @@ public class PersonalDAO implements IPersonalRepositorio{
     private static final String TABLA_PERSONAL = "personal";
     private static final String ACCION_REGISTRO = "Registrar Personal (CU2)";
     private static final String ACCION_MODIFICACION = "Modificar Personal (CU3)";
+    private static final String ERROR_CONSULTA = "Error al consultar tutores disponibles.";
 
     @Override
     public List<Rol> obtenerRolesPersonal() throws BaseDatosException {
@@ -399,5 +401,46 @@ public class PersonalDAO implements IPersonalRepositorio{
                 LOGGER.log(Level.WARNING, "No se pudo cerrar la conexión correctamente.", excepcionCierre);
             }
         }
+    }
+
+    @Override
+    public List<Personal> obtenerTutoresDisponibles() throws BaseDatosException {
+        
+        List<Personal> tutoresDisponibles = new ArrayList<>();
+        
+        String consultaTutores = "SELECT p.idPersonal, p.noPersonal, p.puesto, p.idArea, "
+                + "a.nombreArea, p.cupoTutorados, p.disponible, p.fechaContratacion, u.idUsuario, "
+                + "u.nombre, u.apellidoPaterno, u.apellidoMaterno, u.correo, u.idRol, r.rol, "
+                + "u.idEstatus, e.estatus FROM personal p "
+                + "INNER JOIN usuarios u ON p.idUsuario = u.idUsuario "
+                + "INNER JOIN roles r ON u.idRol = r.idRol "
+                + "INNER JOIN estatusUsuario e ON u.idEstatus = e.idEstatus "
+                + "LEFT JOIN areas a ON p.idArea = a.idArea WHERE u.idRol = ? AND u.idEstatus = ? "
+                + "AND p.disponible = ? AND (SELECT COUNT(*) FROM asignacionesTutores at "
+                + "WHERE at.idPersonalTutor = p.idPersonal AND at.estatus = ?) < ? "
+                + "ORDER BY u.apellidoPaterno ASC, u.nombre ASC";
+        
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos(); 
+                PreparedStatement sentencia = conexion.prepareStatement(consultaTutores)) {
+            
+            int indice = VALOR_INICIAL_PARAMETRO;
+            
+            sentencia.setInt(indice ++, Rol.TUTOR.getIdRol());
+            sentencia.setInt(indice ++ , EstatusUsuarioEnum.ACTIVO.getIdEstatus());
+            sentencia.setBoolean(indice ++, true);
+            sentencia.setString(indice ++, EstatusAsignacion.VIGENTE.getDescripcion());
+            sentencia.setInt(indice ++, MAX_CUPO_TUTORADOS);
+            
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                while (resultado.next()) {
+                    tutoresDisponibles.add(mapearPersonal(resultado));
+                }
+            }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, ERROR_CONSULTA, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
+        }
+        
+        return tutoresDisponibles;
     }
 }

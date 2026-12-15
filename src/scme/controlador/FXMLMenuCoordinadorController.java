@@ -18,10 +18,8 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-import scme.SCME;
 import scme.dominio.pojo.Usuario;
 
 /**
@@ -32,6 +30,12 @@ import scme.dominio.pojo.Usuario;
 public class FXMLMenuCoordinadorController implements Initializable {
 
     private static final Logger LOGGER = Logger.getLogger(FXMLMenuCoordinadorController.class.getName());
+    private static final String RUTA_FXML_ASIGNAR_TUTOR = "/scme/vista/FXMLAsignarTutor.fxml";
+    private static final String TITULO_ASIGNAR_TUTOR = "Asignar Tutor Clínico (SCME-CU9)";
+    private static final String RUTA_FXML_VALIDAR_CONSTANCIAS  ="/scme/vista/FXMLValidarConstancias.fxml";
+    private static final String TITULO_VALIDAR_CONSTANCIAS = "Validar Constancias (SCME-CU22)";
+    private static final String RUTA_FXML_GENERAR_REPORTES = "/scme/vista/FXMLGenerarReportes.fxml";
+    private static final String TITULO_GENERAR_REPORTES = "Generar Reportes (SCME-CU24)";
 
     @FXML
     private Label lbUsuarioActivo;
@@ -55,8 +59,26 @@ public class FXMLMenuCoordinadorController implements Initializable {
 
     @FXML
     private void handleBotonAsignarTutor(ActionEvent evento) {
-        abrirVentanaModulo("/scme/vista/FXMLAsignarTutor.fxml",
-                "Asignar Tutor Clínico (SCME-CU09)");
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_FXML_ASIGNAR_TUTOR));
+            Parent raiz = cargador.load();
+            
+            FXMLAsignarTutorController controlador = cargador.getController();
+            
+            if (controlador != null) {
+                controlador.inicializarUsuario(usuarioSesion);
+            }
+            
+            Stage escenarioModulo = new Stage();
+            escenarioModulo.initModality(Modality.APPLICATION_MODAL);
+            escenarioModulo.setTitle(TITULO_ASIGNAR_TUTOR);
+            escenarioModulo.setScene(new Scene(raiz));
+            escenarioModulo.showAndWait();
+        } catch (IOException ex) {
+            LOGGER.log(Level.SEVERE, "Error al abrir la vista: " + RUTA_FXML_ASIGNAR_TUTOR, ex);
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al abrir el módulo", "No se pudo "
+                    + "cargar la vista solicitada (" + TITULO_ASIGNAR_TUTOR + ").");
+        }
     }
 
     @FXML
@@ -77,8 +99,27 @@ public class FXMLMenuCoordinadorController implements Initializable {
 
     @FXML
     private void handleBotonValidarConstancias(ActionEvent evento) {
-        abrirVentanaModulo("/scme/vista/FXMLValidarConstancias.fxml",
-                "Validar Constancias (SCME-CU22)");
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_FXML_VALIDAR_CONSTANCIAS));
+            Parent raiz = cargador.load();
+            
+            FXMLValidarConstanciasController controlador = cargador.getController();
+            
+            if (controlador != null) {
+                controlador.inicializarUsuario(usuarioSesion);
+            }
+            
+            Stage escenarioModulo = new Stage();
+            escenarioModulo.initModality(Modality.APPLICATION_MODAL);
+            escenarioModulo.setTitle(TITULO_VALIDAR_CONSTANCIAS);
+            escenarioModulo.setScene(new Scene(raiz));
+            escenarioModulo.showAndWait();
+        } catch (IOException ex) {
+            LOGGER.log(Level.SEVERE, "Error al abrir la vista: " + RUTA_FXML_VALIDAR_CONSTANCIAS, ex);
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al abrir el módulo", 
+                    "No se pudo cargar la vista solicitada (" + TITULO_VALIDAR_CONSTANCIAS + 
+                            ").");
+        }
     }
 
     @FXML
@@ -89,8 +130,26 @@ public class FXMLMenuCoordinadorController implements Initializable {
 
     @FXML
     private void handleBotonGenerarReportes(ActionEvent evento) {
-        abrirVentanaModulo("/scme/vista/FXMLGenerarReportes.fxml",
-                "Generar Reportes (SCME-CU24)");
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_FXML_GENERAR_REPORTES));
+            Parent raiz = cargador.load();
+            
+            FXMLGenerarReportesController controlador = cargador.getController();
+            
+            if (controlador != null) {
+                controlador.inicializarUsuario(usuarioSesion);
+            }
+            
+            Stage escenarioModulo = new Stage();
+            escenarioModulo.initModality(Modality.APPLICATION_MODAL);
+            escenarioModulo.setTitle(TITULO_GENERAR_REPORTES);
+            escenarioModulo.setScene(new Scene(raiz));
+            escenarioModulo.showAndWait();
+        } catch (IOException ex) {
+            LOGGER.log(Level.SEVERE, "Error al abrir la vista: " + RUTA_FXML_GENERAR_REPORTES, ex);
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al abrir el módulo", 
+                    "No se pudo cargar la vista solicitada (" + TITULO_GENERAR_REPORTES + ").");
+        }
     }
 
     @FXML

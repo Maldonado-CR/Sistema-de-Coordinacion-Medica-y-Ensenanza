@@ -4,8 +4,11 @@
  */
 package scme.dominio.contrato;
 
+import java.sql.Date;
+import java.util.List;
 import scme.dominio.pojo.DocumentoGenerado;
 import scme.dominio.pojo.OperacionResultado;
+import scme.dominio.pojo.enumeraciones.TipoReporte;
 import scme.modelo.excepciones.BaseDatosException;
 
 /**
@@ -15,5 +18,8 @@ import scme.modelo.excepciones.BaseDatosException;
 public interface IDocumentoGeneradoRepositorio {
     
     OperacionResultado registrarDocumentoGenerado(DocumentoGenerado documento)
+            throws BaseDatosException;
+    
+    List<String[]> obtenerDatosReporte(TipoReporte tipoReporte, Date fechaInicio, Date fechaFin) 
             throws BaseDatosException;
 }

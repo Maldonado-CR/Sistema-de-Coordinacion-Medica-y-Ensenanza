@@ -54,6 +54,9 @@ public class ConstanciaDM {
                     > TAMANO_MAXIMO_BYTES) {
                 resultado = new OperacionResultado(true, 
                         ConstantesMensajesSistema.TAMANO_ARCHIVO_PDF_EXCEDIDO);
+            } else if (contrato.existeConstanciaPorInscripcion(constancia.getIdInscripcion())) {
+                resultado = new OperacionResultado(true, 
+                        ConstantesMensajesSistema.CONSTANCIA_DUPLICADA_INSCRIPCION);
             } else {
                 normalizarDatosRegistro(constancia);
                 resultado = contrato.registrarConstancia(constancia);

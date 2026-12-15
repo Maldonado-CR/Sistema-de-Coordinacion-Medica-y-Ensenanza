@@ -22,4 +22,6 @@ public interface IConstanciaRepositorio {
     List<Constancia> obtenerConstanciasPorEstatus(String estatus) throws BaseDatosException;
     
     List<Constancia> obtenerTodasLasConstancias() throws BaseDatosException;
+    
+    boolean existeConstanciaPorInscripcion(int idInscripcion) throws BaseDatosException;
 }

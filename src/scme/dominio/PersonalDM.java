@@ -190,4 +190,8 @@ public class PersonalDM {
     public List<Personal> obtenerTodoElPersonal() throws BaseDatosException {
         return contrato.obtenerTodoElPersonal();
     }
+    
+    public List<Personal> obtenerTutoresDisponibles() throws BaseDatosException {
+        return contrato.obtenerTutoresDisponibles();
+    }
 }

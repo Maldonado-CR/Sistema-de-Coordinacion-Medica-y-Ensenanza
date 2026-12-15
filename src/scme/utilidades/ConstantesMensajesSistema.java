@@ -471,4 +471,12 @@ public final class ConstantesMensajesSistema {
     
     public static final String SIN_HORARIOS_REGISTRADOS = "No cuentas con horarios "
             + "clínicos regulares ni cursos inscritos registrados actualmente.";
+    
+    public static final String SIN_TUTORES_DISPONIBLES = "No hay tutores con cupo disponible para asignar.";
+    
+    public static final String CONSTANCIA_DUPLICADA_INSCRIPCION = "Ya exise una constancia "
+            + "pendiente o aprobada registrada para este curso.";
+    
+    public static final String SIN_CURSOS_PARA_CONSTANCIA = "No cuentas con cursos aprobados "
+            + "y calificados disponibles para subir una constanicia";
 }

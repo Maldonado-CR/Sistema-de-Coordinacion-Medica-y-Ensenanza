@@ -11,6 +11,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import scme.dominio.contrato.IEstudianteRepositorio;
@@ -319,6 +321,38 @@ public class EstudianteDAO implements IEstudianteRepositorio {
         estudiante.setIdEstatus(resultados.getInt("idEstatus"));
         estudiante.setMotivoBaja(resultados.getString("motivoBaja"));
         return estudiante;
+    }
+
+    @Override
+    public List<Estudiante> obtenerEstudiantesActivos() throws BaseDatosException {
+        
+        List<Estudiante> estudiantesActivos = new ArrayList<>();
+        
+        String consultaEstudiantes = "SELECT e.idEstudiante, e.idUsuario, e.matricula, "
+                + "u.nombre, u.apellidoPaterno, u.apellidoMaterno, e.institucionProcedencia, "
+                + "e.idTipoEstudiante, t.tipo AS tipoEstudiante, u.correo, e.fechaIngreso, "
+                + "e.fechaEgreso, u.idEstatus, e.motivoBaja FROM estudiantes e "
+                + "INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
+                + "INNER JOIN tiposEstudiante t "
+                + "ON e.idTipoEstudiante = t.idTipoEstudiante WHERE u.idEstatus = ? "
+                + "ORDER BY u.apellidoPaterno ASC, u.nombre ASC";
+        
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos(); 
+                PreparedStatement sentencia = conexion.prepareStatement(consultaEstudiantes)) {
+            
+            sentencia.setInt(1, EstatusUsuarioEnum.ACTIVO.getIdEstatus());
+            
+            try (ResultSet resultados = sentencia.executeQuery()) {
+                while (resultados.next()) {
+                    estudiantesActivos.add(mapearEstudiante(resultados));
+                }
+            }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, LOG_ERROR_CONSULTA, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
+        }
+        
+        return estudiantesActivos;
     }
 }
 

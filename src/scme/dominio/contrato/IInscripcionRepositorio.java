@@ -19,4 +19,6 @@ public interface IInscripcionRepositorio {
             throws BaseDatosException;
     
     List<Inscripcion> obtenerInscripcionesPorCurso(int idCurso) throws BaseDatosException;
+    
+    List<Inscripcion> obtenerInscripcionesPorUsuario(int idUsuario) throws BaseDatosException;
 }

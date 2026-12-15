@@ -13,6 +13,7 @@ import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -28,6 +29,7 @@ import scme.dominio.pojo.Constancia;
 import scme.dominio.pojo.OperacionResultado;
 import scme.dominio.pojo.Usuario;
 import scme.dominio.pojo.enumeraciones.EstatusConstancia;
+import scme.modelo.dao.ConstanciaDAO;
 import scme.modelo.excepciones.BaseDatosException;
 import scme.utilidades.ConstantesMensajesSistema;
 import scme.utilidades.Utilidades;
@@ -64,6 +66,7 @@ public class FXMLValidarConstanciasController implements Initializable {
     private Button btnAprobar;
 
     private ConstanciaDM constanciaDM;
+    private ObservableList<Constancia> constanciasPendientes;
     private Usuario usuarioSesion;
 
     /**
@@ -74,8 +77,10 @@ public class FXMLValidarConstanciasController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        constanciaDM = new ConstanciaDM((IConstanciaRepositorio) new ConstanciaDAO());
-        //cargarConstanciasPendientes();
+        constanciaDM = new ConstanciaDM(new ConstanciaDAO());
+        constanciasPendientes = FXCollections.observableArrayList();
+        cmbConstanciaPendiente.setItems(constanciasPendientes);
+        cargarConstanciasPendientes();
     }
 
     /**
@@ -87,24 +92,21 @@ public class FXMLValidarConstanciasController implements Initializable {
         this.usuarioSesion = usuario;
     }
 
-    /*private void cargarConstanciasPendientes() {
+    private void cargarConstanciasPendientes() {
         try {
             List<Constancia> pendientes =
-                    constanciaDM.obtenerConstanciasPendientes();
-            cmbConstanciaPendiente.setItems(
-                    FXCollections.observableArrayList(pendientes));
+                    constanciaDM.obtenerConstanciasPorEstatus(EstatusConstancia.PENDIENTE.getDescripcion());
+            constanciasPendientes.setAll(pendientes);
+            cmbConstanciaPendiente.setValue(null);
             limpiarDetalle();
-        } catch (BaseDatosException excepcion) {
-            LOGGER.log(Level.SEVERE,
-                    ConstantesMensajesSistema.ERROR_CARGAR_DATOS_FORMULARIO,
-                    excepcion);
+        } catch (BaseDatosException ex) {
+            LOGGER.log(Level.SEVERE,ConstantesMensajesSistema.ERROR_CARGAR_DATOS_FORMULARIO, ex);
             Utilidades.mostrarAlertaSimple(
-                    ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR,
-                    excepcion.getMessage(),
+                    ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR, ex.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
-*/
+
     @FXML
     private void manejarSeleccionConstancia(ActionEvent evento) {
         Constancia seleccionada = cmbConstanciaPendiente.getValue();
@@ -115,7 +117,7 @@ public class FXMLValidarConstanciasController implements Initializable {
                     PREFIJO_ESTUDIANTE + seleccionada.getNombreEstudiante());
             lblInfoCurso.setText(
                     PREFIJO_CURSO + seleccionada.getNombreCurso());
-            btnVerDocumentoPDF.setDisable(false);
+            habilitarAccionesDictamen(true);
         }
     }
 
@@ -157,7 +159,7 @@ public class FXMLValidarConstanciasController implements Initializable {
 
     @FXML
     private void manejarBotonAprobar(ActionEvent evento) {
-        //procesarDictamen(EstatusConstancia.APROBADA);
+        procesarDictamen(EstatusConstancia.APROBADA);
     }
 
     @FXML
@@ -168,12 +170,14 @@ public class FXMLValidarConstanciasController implements Initializable {
                     ConstantesMensajesSistema.MOTIVO_RECHAZO_OBLIGATORIO,
                     Alert.AlertType.WARNING);
         } else {
-            //SprocesarDictamen(EstatusConstancia.RECHAZADA);
+            procesarDictamen(EstatusConstancia.RECHAZADA);
         }
     }
 
-    /*private void procesarDictamen(EstatusConstancia estatus) {
+    private void procesarDictamen(EstatusConstancia estatus) {
+        
         Constancia seleccionada = cmbConstanciaPendiente.getValue();
+        
         if (seleccionada == null) {
             Utilidades.mostrarAlertaSimple(
                     ConstantesMensajesSistema.TITULO_VALIDACION_DATOS,
@@ -183,13 +187,14 @@ public class FXMLValidarConstanciasController implements Initializable {
             int idRevisor = (usuarioSesion != null)
                     ? usuarioSesion.getIdUsuario()
                     : ID_REVISOR_POR_DEFECTO;
+            
+            seleccionada.setEstatusValidacion(estatus.getDescripcion());
+            seleccionada.setComentarios(txtComentariosAdmin.getText());
+            seleccionada.setIdUsuarioRevisor(idRevisor);
 
             try {
-                OperacionResultado resultado = constanciaDM.validarConstancia(
-                        seleccionada,
-                        estatus.getDescripcion(),
-                        txtComentariosAdmin.getText(),
-                        idRevisor);
+                
+                OperacionResultado resultado = constanciaDM.validarConstancia(seleccionada);
 
                 if (resultado.isError()) {
                     Utilidades.mostrarAlertaSimple(
@@ -214,7 +219,7 @@ public class FXMLValidarConstanciasController implements Initializable {
                         Alert.AlertType.ERROR);
             }
         }
-    }*/
+    }
 
     @FXML
     private void manejarBotonCancelar(ActionEvent evento) {
@@ -226,5 +231,11 @@ public class FXMLValidarConstanciasController implements Initializable {
         lblInfoEstudiante.setText(PREFIJO_ESTUDIANTE + SIN_DATO);
         lblInfoCurso.setText(PREFIJO_CURSO + SIN_DATO);
         btnVerDocumentoPDF.setDisable(true);
+    }
+    
+    private void habilitarAccionesDictamen(boolean habilitado) {
+        btnVerDocumentoPDF.setDisable(!habilitado);
+        btnAprobar.setDisable(!habilitado);
+        btnRechazar.setDisable(!habilitado);
     }
 }

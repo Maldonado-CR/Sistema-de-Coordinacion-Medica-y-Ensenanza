@@ -122,4 +122,16 @@ public class Constancia {
     public void setNombreCurso(String nombreCurso) {
         this.nombreCurso = nombreCurso;
     }
+
+    @Override
+    public String toString() {
+        String estudiante = (nombreEstudiante != null) ? nombreEstudiante : "";
+        String curso = (nombreCurso != null) ? nombreCurso : "";
+        
+        if (!estudiante.isEmpty() && !curso.isEmpty()) {
+            return estudiante + " - " + curso; 
+        }
+        return (nombreArchivo != null) ? nombreArchivo : super.toString();
+    }
+    
 }

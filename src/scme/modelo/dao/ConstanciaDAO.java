@@ -34,6 +34,9 @@ public class ConstanciaDAO implements IConstanciaRepositorio {
     private static final String LOG_ERROR_VALIDACION = "Error al validar la constancia "
             + "en la base de datos.";
     private static final String LOG_ERROR_CONSULTA = "Error al consultar las constancias.";
+    private static final String COLUMNA_TOTAL = "total";
+    private static final String LOG_ERROR_EXISTENCIA = "Error al verificar si existe constancia "
+            + "para la inscripción.";
 
     @Override
     public OperacionResultado registrarConstancia(Constancia constancia) throws BaseDatosException {
@@ -177,5 +180,31 @@ public class ConstanciaDAO implements IConstanciaRepositorio {
             throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
         }
         return constancias;
+    }
+
+    @Override
+    public boolean existeConstanciaPorInscripcion(int idInscripcion) throws BaseDatosException {
+        boolean existeConstancia = false;
+        
+        String consultaConstancia = "SELECT COUNT(*) AS total FROM constancias "
+                + "WHERE idInscripcion = ? AND estatusValidacion IN (?, ?)";
+        
+        try (Connection conexion = ConexionBaseDatos.obtenerConexionBaseDatos();
+                PreparedStatement sentencia = conexion.prepareStatement(consultaConstancia)) {
+            
+            sentencia.setInt(1, idInscripcion);
+            sentencia.setString(2, EstatusConstancia.PENDIENTE.getDescripcion());
+            sentencia.setString(3, EstatusConstancia.APROBADA.getDescripcion());
+            try (ResultSet resultados = sentencia.executeQuery()) {
+                if (resultados.next()) {
+                    existeConstancia = resultados.getInt(COLUMNA_TOTAL) > SIN_FILAS;
+                }
+            }
+        } catch (SQLException ex) {
+            LOGGER.log(Level.SEVERE, LOG_ERROR_EXISTENCIA, ex);
+            throw new BaseDatosException(ConstantesMensajesSistema.ERROR_CONEXION_BASEDATOS, ex);
+        }
+        
+        return existeConstancia;
     }
 }

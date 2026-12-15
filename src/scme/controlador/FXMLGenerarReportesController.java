@@ -5,10 +5,14 @@
 package scme.controlador;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.sql.Date;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -30,6 +34,7 @@ import scme.dominio.DocumentoGeneradoDM;
 import scme.dominio.pojo.DocumentoGenerado;
 import scme.dominio.pojo.OperacionResultado;
 import scme.dominio.pojo.Usuario;
+import scme.dominio.pojo.enumeraciones.TipoReporte;
 import scme.modelo.dao.DocumentoGeneradoDAO;
 import scme.modelo.excepciones.BaseDatosException;
 import scme.utilidades.ConstantesMensajesSistema;
@@ -44,17 +49,19 @@ public class FXMLGenerarReportesController implements Initializable {
 
    private static final Logger LOGGER = Logger.getLogger(
             FXMLGenerarReportesController.class.getName());
-    private static final String REPORTE_ASISTENCIAS = "Asistencias";
-    private static final String REPORTE_CURSOS = "Cursos";
-    private static final String REPORTE_GUARDIAS = "Guardias";
     private static final String TITULO_GUARDAR_PDF = "Guardar Reporte PDF";
     private static final String DESCRIPCION_PDF = "Archivos PDF (*.pdf)";
     private static final String EXTENSION_PDF = "*.pdf";
+    private static final String CADENA_VACIA  ="";
+    private static final int INDICE_CLAVE = 0;
+    private static final int INDICE_CONCEPTO = 1;
+    private static final int INDICE_METRICA = 2;
+    private static final int INDICE_ESTATUS = 3;
     private static final int ID_USUARIO_POR_DEFECTO = 1;
     private static final int ID_ESTUDIANTE_POR_DEFECTO = 1;
 
     @FXML
-    private ComboBox<String> cmbTipoReporte;
+    private ComboBox<TipoReporte> cmbTipoReporte;
     @FXML
     private DatePicker dpFechaInicio;
     @FXML
@@ -77,6 +84,7 @@ public class FXMLGenerarReportesController implements Initializable {
     private Button btnExportarPDF;
 
     private DocumentoGeneradoDM documentoGeneradoDM;
+    private ObservableList<TipoReporte> tiposReporte;
     private ObservableList<String[]> filasReporte;
     private Usuario usuarioSesion;
 
@@ -88,11 +96,10 @@ public class FXMLGenerarReportesController implements Initializable {
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        documentoGeneradoDM =
-                new DocumentoGeneradoDM(new DocumentoGeneradoDAO());
+        documentoGeneradoDM = new DocumentoGeneradoDM(new DocumentoGeneradoDAO());
+        tiposReporte = FXCollections.observableArrayList(TipoReporte.values());
         filasReporte = FXCollections.observableArrayList();
-        cmbTipoReporte.setItems(FXCollections.observableArrayList(
-                REPORTE_ASISTENCIAS, REPORTE_CURSOS, REPORTE_GUARDIAS));
+        cmbTipoReporte.setItems(tiposReporte);
         configurarTabla();
     }
 
@@ -107,24 +114,23 @@ public class FXMLGenerarReportesController implements Initializable {
 
     private void configurarTabla() {
         colClave.setCellValueFactory(
-                dato -> new SimpleStringProperty(dato.getValue()[0]));
+                dato -> new SimpleStringProperty(dato.getValue()[INDICE_CLAVE]));
         colConcepto.setCellValueFactory(
-                dato -> new SimpleStringProperty(dato.getValue()[1]));
+                dato -> new SimpleStringProperty(dato.getValue()[INDICE_CONCEPTO]));
         colMetrica.setCellValueFactory(
-                dato -> new SimpleStringProperty(dato.getValue()[2]));
+                dato -> new SimpleStringProperty(dato.getValue()[INDICE_METRICA]));
         colEstatus.setCellValueFactory(
-                dato -> new SimpleStringProperty(dato.getValue()[3]));
+                dato -> new SimpleStringProperty(dato.getValue()[INDICE_ESTATUS]));
         tblVistaPreviaReporte.setItems(filasReporte);
     }
 
     @FXML
     private void manejarBotonGenerarVista(ActionEvent evento) {
-        String tipoReporte = cmbTipoReporte.getValue();
+        TipoReporte tipoReporte = cmbTipoReporte.getValue();
         LocalDate fechaInicio = dpFechaInicio.getValue();
         LocalDate fechaFin = dpFechaFin.getValue();
 
-        if (!Utilidades.esTextoValido(tipoReporte)
-                || fechaInicio == null || fechaFin == null) {
+        if (tipoReporte == null || fechaInicio == null || fechaFin == null) {
             Utilidades.mostrarAlertaSimple(
                     ConstantesMensajesSistema.TITULO_VALIDACION_DATOS,
                     ConstantesMensajesSistema.CAMPOS_OBLIGATORIOS_REPORTE,
@@ -135,13 +141,26 @@ public class FXMLGenerarReportesController implements Initializable {
                     ConstantesMensajesSistema.FECHAS_REPORTE_INVALIDAS,
                     Alert.AlertType.WARNING);
         } else {
-            filasReporte.clear();
-            filasReporte.add(new String[]{
-                tipoReporte.toUpperCase(),
-                "Periodo: " + fechaInicio + " a " + fechaFin,
-                "Listo para exportar",
-                "Vigente"
-            });
+            cargarDatosReporte(tipoReporte, fechaInicio, fechaFin);
+        }
+    }
+    
+    private void cargarDatosReporte(TipoReporte tipoReporte, LocalDate fechaInicio, 
+            LocalDate fechaFin) {
+        try {
+            List<String[]> datos = documentoGeneradoDM.obtenerDatosReporte(
+                    tipoReporte, Date.valueOf(fechaInicio),
+                    Date.valueOf(fechaFin));
+            filasReporte.setAll(datos);
+            
+            if (filasReporte.isEmpty()) {
+                Utilidades.mostrarAlertaSimple(ConstantesMensajesSistema.TITULO_REPORTES, 
+                        ConstantesMensajesSistema.SIN_DATOS_REPORTE, Alert.AlertType.INFORMATION);
+            }
+        } catch (BaseDatosException ex) {
+            LOGGER.log(Level.SEVERE, ConstantesMensajesSistema.ERROR_CARGAR_DATOS_FORMULARIO, ex);
+            Utilidades.mostrarAlertaSimple(ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR, 
+                    ex.getMessage(), Alert.AlertType.ERROR);
         }
     }
 
@@ -168,7 +187,7 @@ public class FXMLGenerarReportesController implements Initializable {
 
         if (archivoDestino != null) {
             try {
-                escribirArchivoReporte(archivoDestino);
+                escribirPdfValido(archivoDestino);
                 DocumentoGenerado documento =
                         construirDocumento(archivoDestino);
                 OperacionResultado resultado =
@@ -205,20 +224,96 @@ public class FXMLGenerarReportesController implements Initializable {
             }
         }
     }
-
-    private void escribirArchivoReporte(File archivoDestino)
-            throws IOException {
-        try (FileWriter escritor = new FileWriter(archivoDestino)) {
-            escritor.write("SCME - Reporte: " + cmbTipoReporte.getValue()
-                    + "\n");
-            escritor.write("Periodo: " + dpFechaInicio.getValue()
-                    + " a " + dpFechaFin.getValue() + "\n");
+    
+    private void escribirPdfValido(File archivoDestino) throws IOException {
+        TipoReporte tipoReporte = cmbTipoReporte.getValue();
+        String nombreReporte = (tipoReporte != null) ? tipoReporte.getDescripcion()
+                : CADENA_VACIA;
+        
+        List<String> lineas = new ArrayList<>();
+        lineas.add("SCME - Reporte de " + nombreReporte);
+        lineas.add("Periodo: " + dpFechaInicio.getValue() + " a " + dpFechaFin.getValue());
+        lineas.add("---------------------------------------------------------");
+        
+        for (String[] fila : filasReporte) {
+            lineas.add(fila[INDICE_CLAVE] + " | " + fila[INDICE_CONCEPTO] + " | " 
+                    + fila[INDICE_METRICA] + " | " + fila[INDICE_ESTATUS]);
         }
+        
+        StringBuilder contenido = new StringBuilder();
+        contenido.append("BT\n/F1 11 Tf\n50 750 Td\n15 TL\n");
+        for (String linea : lineas) {
+           contenido.append("(")
+                    .append(escaparTextoPdf(linea))
+                    .append(") Tj T*\n");
+        }
+        contenido.append("ET\n");
+
+        byte[] flujoBytes = contenido.toString()
+                .getBytes(StandardCharsets.ISO_8859_1);
+
+        try (FileOutputStream salida = new FileOutputStream(archivoDestino)) {
+            List<Integer> offsets = new ArrayList<>();
+            int posicion = 0;
+
+            posicion += escribir(salida, "%PDF-1.4\n");
+            offsets.add(posicion);
+            posicion += escribir(salida,
+                    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+            offsets.add(posicion);
+            posicion += escribir(salida,
+                    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+            offsets.add(posicion);
+            posicion += escribir(salida,
+                    "3 0 obj\n<< /Type /Page /Parent 2 0 R "
+                    + "/MediaBox [0 0 612 792] "
+                    + "/Resources << /Font << /F1 4 0 R >> >> "
+                    + "/Contents 5 0 R >>\nendobj\n");
+            offsets.add(posicion);
+            posicion += escribir(salida,
+                    "4 0 obj\n<< /Type /Font /Subtype /Type1 "
+                    + "/BaseFont /Helvetica >>\nendobj\n");
+            offsets.add(posicion);
+            posicion += escribir(salida,
+                    "5 0 obj\n<< /Length " + flujoBytes.length
+                    + " >>\nstream\n");
+            salida.write(flujoBytes);
+            posicion += flujoBytes.length;
+            posicion += escribir(salida, "endstream\nendobj\n");
+
+            int inicioXref = posicion;
+            escribir(salida, "xref\n0 6\n0000000000 65535 f \n");
+            for (Integer offset : offsets) {
+                escribir(salida, String.format("%010d 00000 n \n", offset));
+            }
+            escribir(salida,
+                    "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"
+                    + inicioXref + "\n%%EOF");
+        }
+    }
+
+    private int escribir(FileOutputStream salida, String texto)
+            throws IOException {
+        byte[] bytes = texto.getBytes(StandardCharsets.ISO_8859_1);
+        salida.write(bytes);
+        return bytes.length;
+    }
+
+    private String escaparTextoPdf(String texto) {
+        if (texto == null) {
+            return CADENA_VACIA;
+        }
+        return texto.replace("\\", "\\\\")
+                .replace("(", "\\(")
+                .replace(")", "\\)");
     }
 
     private DocumentoGenerado construirDocumento(File archivoDestino) {
         DocumentoGenerado documento = new DocumentoGenerado();
-        documento.setTipoOficio(cmbTipoReporte.getValue());
+        TipoReporte tipoReporte = cmbTipoReporte.getValue();
+        documento.setTipoOficio((tipoReporte != null)
+                ? tipoReporte.getDescripcion()
+                : CADENA_VACIA);
         documento.setNombreArchivo(archivoDestino.getName());
         documento.setRutaArchivo(archivoDestino.getAbsolutePath());
         documento.setIdEstudiante(ID_ESTUDIANTE_POR_DEFECTO);

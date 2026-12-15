@@ -69,4 +69,15 @@ public class InscripcionDM {
                 ? EstatusInscripcion.APROBADO.getDescripcion()
                 : EstatusInscripcion.REPROBADO.getDescripcion();
     }
+    
+    public List<Inscripcion> obtenerInscripcionesPorUsuario(int idUsuario) throws 
+            BaseDatosException {
+        List<Inscripcion> inscripciones = new ArrayList<>();
+        
+        if (idUsuario > ID_INVALIDO) {
+            inscripciones = contrato.obtenerInscripcionesPorUsuario(idUsuario);
+        }
+        
+        return inscripciones;
+    }
 }

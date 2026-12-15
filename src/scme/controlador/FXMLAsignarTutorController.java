@@ -12,6 +12,7 @@ import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -27,6 +28,7 @@ import scme.dominio.pojo.AsignacionTutor;
 import scme.dominio.pojo.Estudiante;
 import scme.dominio.pojo.OperacionResultado;
 import scme.dominio.pojo.Personal;
+import scme.dominio.pojo.Usuario;
 import scme.dominio.pojo.enumeraciones.EstatusAsignacion;
 import scme.modelo.dao.AsignacionTutorDAO;
 import scme.modelo.dao.EstudianteDAO;
@@ -45,6 +47,8 @@ public class FXMLAsignarTutorController implements Initializable {
 
     private static final Logger LOGGER = Logger.getLogger(FXMLAsignarTutorController.class.getName());
     private static final String TIPO_ASIGNACION_TUTOR = "Tutor Clínico";
+    private static final int ID_USUARIO_POR_DEFECTO = 1;
+    private static final String DETALLE_FECHA_INICIO_TUTORIA = "Fecha de inicio de tutoría: ";
 
     @FXML
     private ComboBox<Estudiante> cmbEstudiante;
@@ -60,6 +64,9 @@ public class FXMLAsignarTutorController implements Initializable {
     private AsignacionTutorDM asignacionTutorDM;
     private EstudianteDM estudianteDM;
     private PersonalDM personalDM;
+    private ObservableList<Estudiante> estudiantesActivos;
+    private ObservableList<Personal> tutoresDisponibles;
+    private Usuario usuarioSesion;
 
     /**
      * Inicializa los catálogos de estudiantes y tutores disponibles.
@@ -72,61 +79,69 @@ public class FXMLAsignarTutorController implements Initializable {
         asignacionTutorDM = new AsignacionTutorDM(new AsignacionTutorDAO());
         estudianteDM = new EstudianteDM(new EstudianteDAO());
         personalDM = new PersonalDM(new PersonalDAO());
-        //cargarCatalogos();
+        estudiantesActivos = FXCollections.observableArrayList();
+        tutoresDisponibles = FXCollections.observableArrayList();
+        cmbEstudiante.setItems(estudiantesActivos);
+        cmbTutor.setItems(tutoresDisponibles);
+        cargarCatalogos();
+    }
+    
+    public void inicializarUsuario(Usuario usuario) {
+        this.usuarioSesion = usuario;
     }
 
-    /*private void cargarCatalogos() {
+    private void cargarCatalogos() {
         try {
             List<Estudiante> estudiantes =
                     estudianteDM.obtenerEstudiantesActivos();
             List<Personal> tutores = personalDM.obtenerTutoresDisponibles();
-            cmbEstudiante.setItems(
-                    FXCollections.observableArrayList(estudiantes));
-            cmbTutor.setItems(FXCollections.observableArrayList(tutores));
-        } catch (BaseDatosException excepcion) {
-            LOGGER.log(Level.SEVERE,
-                    ConstantesMensajesSistema.ERROR_CARGAR_CATALOGOS,
-                    excepcion);
-            Utilidades.mostrarAlertaSimple(
-                    ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR,
-                    excepcion.getMessage(),
-                    Alert.AlertType.ERROR);
+            
+            estudiantesActivos.setAll(estudiantes);
+            tutoresDisponibles.setAll(tutores);
+            
+            if (tutoresDisponibles.isEmpty()) {
+                Utilidades.mostrarAlertaSimple(ConstantesMensajesSistema.TITULO_ASIGNACION_TUTOR, 
+                    ConstantesMensajesSistema.SIN_TUTORES_DISPONIBLES, Alert.AlertType.WARNING);
+                cerrarVentana();
+            }
+        } catch (BaseDatosException ex) {
+            LOGGER.log(Level.SEVERE,ConstantesMensajesSistema.ERROR_CARGAR_CATALOGOS,
+                    ex);
+            Utilidades.mostrarAlertaSimple(ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR,
+                    ex.getMessage(), Alert.AlertType.ERROR);
         }
     }
-*/
 
     @FXML
     private void manejarBotonConfirmarAsignacion(ActionEvent evento) {
+        
         Estudiante estudiante = cmbEstudiante.getValue();
         Personal tutor = cmbTutor.getValue();
         LocalDate fechaInicio = dpFechaAsignacion.getValue();
 
-        AsignacionTutor asignacion = construirAsignacion(
-                estudiante, tutor, fechaInicio);
+        AsignacionTutor asignacion = construirAsignacion(estudiante, tutor, fechaInicio);
+        
+        int idUsuarioEjecutor = (usuarioSesion != null) ? usuarioSesion.getIdUsuario() 
+                : ID_USUARIO_POR_DEFECTO;
 
         try {
             OperacionResultado resultado =
-                    asignacionTutorDM.asignarTutor(asignacion);
+                    asignacionTutorDM.asignarTutor(asignacion, idUsuarioEjecutor);
 
             if (resultado.isError()) {
-                Utilidades.mostrarAlertaSimple(
-                        ConstantesMensajesSistema.TITULO_VALIDACION_DATOS,
-                        resultado.getMensaje(),
-                        Alert.AlertType.WARNING);
+                Utilidades.mostrarAlertaSimple(ConstantesMensajesSistema.TITULO_VALIDACION_DATOS,
+                        resultado.getMensaje(), Alert.AlertType.WARNING);
             } else {
                 notificarAsignacionPorCorreo(estudiante, tutor, fechaInicio);
-                Utilidades.mostrarAlertaSimple(
-                        ConstantesMensajesSistema.TITULO_ASIGNACION_TUTOR,
-                        resultado.getMensaje(),
-                        Alert.AlertType.INFORMATION);
+                Utilidades.mostrarAlertaSimple(ConstantesMensajesSistema.TITULO_ASIGNACION_TUTOR,
+                        resultado.getMensaje(),Alert.AlertType.INFORMATION);
                 cerrarVentana();
             }
-        } catch (BaseDatosException excepcion) {
+        } catch (BaseDatosException ex) {
             LOGGER.log(Level.SEVERE,
-                    ConstantesMensajesSistema.ERROR_ASIGNAR_TUTOR, excepcion);
+                    ConstantesMensajesSistema.ERROR_ASIGNAR_TUTOR, ex);
             Utilidades.mostrarAlertaSimple(
-                    ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR,
-                    excepcion.getMessage(),
+                    ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR,ex.getMessage(),
                     Alert.AlertType.ERROR);
         }
     }
@@ -136,9 +151,11 @@ public class FXMLAsignarTutorController implements Initializable {
         cerrarVentana();
     }
 
-    private AsignacionTutor construirAsignacion(Estudiante estudiante,
-            Personal tutor, LocalDate fechaInicio) {
+    private AsignacionTutor construirAsignacion(Estudiante estudiante,Personal tutor, 
+            LocalDate fechaInicio) {
+        
         AsignacionTutor asignacion = new AsignacionTutor();
+        
         if (estudiante != null) {
             asignacion.setIdEstudiante(estudiante.getIdEstudiante());
         }
@@ -152,21 +169,18 @@ public class FXMLAsignarTutorController implements Initializable {
         return asignacion;
     }
 
-    private void notificarAsignacionPorCorreo(Estudiante estudiante,
-            Personal tutor, LocalDate fechaInicio) {
+    private void notificarAsignacionPorCorreo(Estudiante estudiante,Personal tutor, 
+            LocalDate fechaInicio) {
+        
         if (estudiante != null && tutor != null
                 && Utilidades.esTextoValido(estudiante.getCorreo())) {
             String nombreEstudiante = estudiante.getNombre() + " "
                     + estudiante.getApellidoPaterno();
             String nombreTutor = tutor.getNombre() + " "
                     + tutor.getApellidoPaterno();
-            String detalles = "Fecha de inicio de tutoría: " + fechaInicio;
-            ServicioCorreo.enviarCorreoAsignacion(
-                    estudiante.getCorreo(),
-                    nombreEstudiante,
-                    TIPO_ASIGNACION_TUTOR,
-                    nombreTutor,
-                    detalles);
+            String detalles = DETALLE_FECHA_INICIO_TUTORIA + fechaInicio;
+            ServicioCorreo.enviarCorreoAsignacion(estudiante.getCorreo(),nombreEstudiante,
+                    TIPO_ASIGNACION_TUTOR,nombreTutor,detalles);
         }
     }
 

@@ -4,6 +4,7 @@
  */
 package scme.dominio.contrato;
 
+import java.util.List;
 import scme.dominio.pojo.Estudiante;
 import scme.dominio.pojo.OperacionResultado;
 import scme.dominio.pojo.Usuario;
@@ -27,4 +28,6 @@ public interface IEstudianteRepositorio {
     boolean existeCorreo(String correo) throws BaseDatosException;
     
     boolean existeCorreoEnOtroUsuario(String correo, int idUsuario) throws BaseDatosException;
+    
+    List<Estudiante> obtenerEstudiantesActivos() throws BaseDatosException; 
 }

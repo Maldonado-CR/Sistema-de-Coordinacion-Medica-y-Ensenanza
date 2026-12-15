@@ -14,7 +14,8 @@ import scme.modelo.excepciones.BaseDatosException;
  */
 public interface IAsignacionTutorRepositorio {
     
-    OperacionResultado asignarTutor(AsignacionTutor asignacion) throws BaseDatosException;
+    OperacionResultado asignarTutor(AsignacionTutor asignacion, int idUsuarioEjecutor) 
+            throws BaseDatosException;
     
     int contarTutoradosVigentes(int idPersonalTutor) throws BaseDatosException;
 }

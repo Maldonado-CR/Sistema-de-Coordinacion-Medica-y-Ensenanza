@@ -46,4 +46,6 @@ public interface IPersonalRepositorio {
     public boolean modificarPersonal(Personal personal, int idUsuarioEjecutor)throws BaseDatosException;
     
     public List<Personal> obtenerTodoElPersonal() throws BaseDatosException;
+    
+    public List<Personal> obtenerTutoresDisponibles() throws BaseDatosException;
 }

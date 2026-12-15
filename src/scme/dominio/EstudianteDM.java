@@ -5,6 +5,7 @@
 package scme.dominio;
 
 import java.util.Date;
+import java.util.List;
 import scme.dominio.contrato.IEstudianteRepositorio;
 import scme.dominio.pojo.Estudiante;
 import scme.dominio.pojo.OperacionResultado;
@@ -159,5 +160,9 @@ public class EstudianteDM {
         String motivoBaja = estudiante.getMotivoBaja();
         estudiante.setMotivoBaja(Utilidades.esTextoValido(motivoBaja) ? 
                 motivoBaja.trim() : null);
+    }
+    
+    public List<Estudiante> obtenerEstudiantesActivos() throws BaseDatosException {
+        return contrato.obtenerEstudiantesActivos();
     }
 }

@@ -20,6 +20,7 @@ public class Inscripcion {
     private int idCurso;
     private String matriculaEstudiante;
     private String nombreEstudiante;
+    private String nombreCurso;
     
     public Inscripcion() {}
 
@@ -86,4 +87,18 @@ public class Inscripcion {
     public void setNombreEstudiante(String nombreEstudiante) {
         this.nombreEstudiante = nombreEstudiante;
     }
+
+    public String getNombreCurso() {
+        return nombreCurso;
+    }
+
+    public void setNombreCurso(String nombreCurso) {
+        this.nombreCurso = nombreCurso;
+    }
+
+    @Override
+    public String toString() {
+        return (nombreCurso != null && !nombreCurso.trim().isEmpty()) ? nombreCurso 
+                : super.toString();
+    } 
 }

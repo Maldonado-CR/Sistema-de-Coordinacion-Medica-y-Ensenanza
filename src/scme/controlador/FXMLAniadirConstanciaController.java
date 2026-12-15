@@ -11,6 +11,7 @@ import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -21,12 +22,14 @@ import javafx.scene.control.TextField;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import scme.dominio.ConstanciaDM;
+import scme.dominio.InscripcionDM;
 import scme.dominio.pojo.Constancia;
 import scme.dominio.pojo.Inscripcion;
 import scme.dominio.pojo.OperacionResultado;
 import scme.dominio.pojo.Usuario;
 import scme.dominio.pojo.enumeraciones.EstatusConstancia;
 import scme.modelo.dao.ConstanciaDAO;
+import scme.modelo.dao.InscripcionDAO;
 import scme.modelo.excepciones.BaseDatosException;
 import scme.utilidades.ConstantesMensajesSistema;
 import scme.utilidades.Utilidades;
@@ -57,6 +60,8 @@ public class FXMLAniadirConstanciaController implements Initializable {
     private Button btnSubirConstancia;
 
     private ConstanciaDM constanciaDM;
+    private InscripcionDM inscripcionDM;
+    private ObservableList<Inscripcion> cursosInscritos;
     private File archivoSeleccionado;
     private Usuario usuarioSesion;
 
@@ -69,6 +74,9 @@ public class FXMLAniadirConstanciaController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         constanciaDM = new ConstanciaDM(new ConstanciaDAO());
+        inscripcionDM = new InscripcionDM(new InscripcionDAO());
+        cursosInscritos = FXCollections.observableArrayList();
+        cmbCursoInscrito.setItems(cursosInscritos);
     }
 
     /**
@@ -78,29 +86,31 @@ public class FXMLAniadirConstanciaController implements Initializable {
      */
     public void inicializarUsuario(Usuario usuario) {
         this.usuarioSesion = usuario;
-        //cargarCursosInscritos();
+        cargarCursosInscritos();
     }
-
-    /*private void cargarCursosInscritos() {
+    
+    private void cargarCursosInscritos() {
         if (usuarioSesion != null) {
             try {
-                List<Inscripcion> inscripciones =
-                        constanciaDM.obtenerInscripcionesPorUsuario(
-                                usuarioSesion.getIdUsuario());
-                cmbCursoInscrito.setItems(
-                        FXCollections.observableArrayList(inscripciones));
-            } catch (BaseDatosException excepcion) {
-                LOGGER.log(Level.SEVERE,
-                        ConstantesMensajesSistema.ERROR_CARGAR_INSCRIPCIONES,
-                        excepcion);
-                Utilidades.mostrarAlertaSimple(
-                        ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR,
-                        excepcion.getMessage(),
-                        Alert.AlertType.ERROR);
+                List<Inscripcion> inscripciones = inscripcionDM.obtenerInscripcionesPorUsuario(
+                usuarioSesion.getIdUsuario());
+                cursosInscritos.setAll(inscripciones);
+                
+                if (cursosInscritos.isEmpty()) {
+                    btnExaminar.setDisable(true);
+                    btnSubirConstancia.setDisable(true);
+                    Utilidades.mostrarAlertaSimple(ConstantesMensajesSistema.TITULO_CONSTANCIA,
+                            ConstantesMensajesSistema.SIN_CURSOS_PARA_CONSTANCIA,
+                            Alert.AlertType.INFORMATION);
+                }
+            } catch (BaseDatosException ex) {
+                LOGGER.log(Level.SEVERE, ConstantesMensajesSistema.ERROR_CARGAR_INSCRIPCIONES,
+                        ex);
+                Utilidades.mostrarAlertaSimple(ConstantesMensajesSistema.TITULO_ERROR_SERVIDOR,
+                        ex.getMessage(), Alert.AlertType.ERROR);
             }
         }
     }
-*/
 
     @FXML
     private void manejarBotonExaminar(ActionEvent evento) {

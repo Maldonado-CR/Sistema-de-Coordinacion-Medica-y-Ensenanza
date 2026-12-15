@@ -22,6 +22,8 @@ public class Curso {
     private int cupoMaximo;
     private String estatus;
     private Integer idPersonalTutor;
+    private static final String SEPARADOR_CLAVE_NOMBRE = " - ";
+    private static final String CADENA_VACIA = "";
 
     public Curso() {
     }
@@ -106,6 +108,13 @@ public class Curso {
 
     public void setHorarios(List<HorarioCurso> horarios) {
         this.horarios = (horarios != null) ? horarios : new ArrayList<HorarioCurso>();
+    }
+
+    @Override
+    public String toString() {
+        String clave = (claveCurso != null) ? claveCurso : CADENA_VACIA;
+        String nombre = (nombreCurso != null) ? nombreCurso : CADENA_VACIA;
+        return clave + SEPARADOR_CLAVE_NOMBRE +  nombre;
     }
     
 }

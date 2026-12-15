@@ -27,7 +27,7 @@ public class AsignacionTutorDM {
         this.contrato = contrato;
     }
     
-    public OperacionResultado asignarTutor(AsignacionTutor asignacion) 
+    public OperacionResultado asignarTutor(AsignacionTutor asignacion, int idUsuarioEjecutor) 
     throws BaseDatosException {
         
         OperacionResultado resultado;
@@ -46,7 +46,7 @@ public class AsignacionTutorDM {
                         ConstantesMensajesSistema.TUTOR_SIN_CUPO);
             } else {
                 asignacion.setEstatus(EstatusAsignacion.VIGENTE.getDescripcion());
-                resultado = contrato.asignarTutor(asignacion);
+                resultado = contrato.asignarTutor(asignacion, idUsuarioEjecutor);
             }
         }
         

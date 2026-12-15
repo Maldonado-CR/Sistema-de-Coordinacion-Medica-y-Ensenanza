@@ -31,6 +31,17 @@ public class FXMLMenuEstudianteController implements Initializable {
 
     private static final Logger LOGGER =
             Logger.getLogger(FXMLMenuEstudianteController.class.getName());
+    private static final String RUTA_FXML_REGISTRAR_ASISTENCIA = 
+            "/scme/vista/FXMLRegistrarAsistencia.fxml";
+    private static final String TITULO_REGISTRAR_ASISTENCIA = "Registrar Asistencia (SCME-CU17)";
+    private static final String ERROR_ABRIR_REGISTRAR_ASISTENCIA = "Error al abrir Registrar Asistencia";
+    private static final String MENSAJE_ERROR_REGISTRAR_ASISTENCIA = "No se pudo cargar "
+            + "la vista de registro de asistencia.";
+    private static final String RUTA_FXML_ANIADIR_CONSTANCIA = "/scme/vista/FXMLAniadirConstancia.fxml";
+    private static final String TITULO_ANIADIR_CONSTANCIA = "Añadir Constancia (SCME-CU20)";
+    private static final String ERROR_ABRIR_ANIADIR_CONSTANCIA = "Error al abrir Añadir Constancia.";
+    private static final String MENSAJE_ERROR_ANIADIR_CONSTANCIA = "No se pudo cargar "
+            + "la vista para añadir constancia.";
 
     @FXML
     private Label lbUsuarioActivo;
@@ -76,14 +87,48 @@ public class FXMLMenuEstudianteController implements Initializable {
 
     @FXML
     private void handleBotonRegistrarAsistencia(ActionEvent evento) {
-        abrirVentanaModulo("/scme/vista/FXMLRegistrarAsistencia.fxml",
-                "Registrar Asistencia (SCME-CU17)");
+        try {
+            FXMLLoader cargador = new FXMLLoader(getClass().getResource(RUTA_FXML_REGISTRAR_ASISTENCIA));
+            Parent raiz = cargador.load();
+            FXMLRegistrarAsistenciaController controlador = cargador.getController();
+            
+            Stage escenarioModulo = new Stage();
+            escenarioModulo.initModality(Modality.APPLICATION_MODAL);
+            escenarioModulo.setTitle(TITULO_REGISTRAR_ASISTENCIA);
+            escenarioModulo.setScene(new Scene(raiz));
+            if (controlador != null) {
+                escenarioModulo.setOnHidden(eventoCierre -> controlador.detenerReloj());
+            }
+            escenarioModulo.showAndWait();
+        } catch (IOException ex) {
+            LOGGER.log(Level.SEVERE, ERROR_ABRIR_REGISTRAR_ASISTENCIA, ex);
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al abrir el módulo", 
+                    MENSAJE_ERROR_REGISTRAR_ASISTENCIA);
+        }
     }
 
     @FXML
     private void handleBotonAniadirConstancia(ActionEvent evento) {
-        abrirVentanaModulo("/scme/vista/FXMLAniadirConstancia.fxml",
-                "Añadir Constancia (SCME-CU20)");
+        try {
+            FXMLLoader cargador = new FXMLLoader(
+                    getClass().getResource(RUTA_FXML_ANIADIR_CONSTANCIA));
+            Parent raiz = cargador.load();
+            FXMLAniadirConstanciaController controlador = cargador.getController();
+            
+            if (controlador != null) {
+                controlador.inicializarUsuario(usuarioSesion);
+            }
+            
+            Stage escenarioModulo = new Stage();
+            escenarioModulo.initModality(Modality.APPLICATION_MODAL);
+            escenarioModulo.setTitle(TITULO_ANIADIR_CONSTANCIA);
+            escenarioModulo.setScene(new Scene(raiz));
+            escenarioModulo.showAndWait();
+        } catch (IOException ex) {
+            LOGGER.log(Level.SEVERE, ERROR_ABRIR_ANIADIR_CONSTANCIA, ex);
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al abrir el módulo", 
+                    MENSAJE_ERROR_ANIADIR_CONSTANCIA);
+        }
     }
 
     private void handleBotonVisualizarNotificacion(ActionEvent evento) {

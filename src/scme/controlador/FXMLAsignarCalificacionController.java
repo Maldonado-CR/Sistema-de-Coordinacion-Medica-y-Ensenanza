@@ -17,13 +17,12 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.stage.Stage;
-import javafx.util.StringConverter;
-import javafx.util.converter.DoubleStringConverter;
 import scme.dominio.CursoDM;
 import scme.dominio.InscripcionDM;
 import scme.dominio.pojo.Curso;
@@ -46,6 +45,8 @@ public class FXMLAsignarCalificacionController implements Initializable {
     private static final String PROPIEDAD_MATRICULA = "matriculaEstudiante";
     private static final String PROPIEDAD_ESTUDIANTE = "nombreEstudiante";
     private static final String PROPIEDAD_CALIFICACION = "calificacionFinal";
+    private static final String CADENA_VACIA = "";
+    private static final int SIN_CALIFICACIONES = 0;
 
     @FXML
     private ComboBox<Curso> cmbCurso;
@@ -65,6 +66,7 @@ public class FXMLAsignarCalificacionController implements Initializable {
     private InscripcionDM inscripcionDM;
     private CursoDM cursoDM;
     private ObservableList<Inscripcion> inscripciones;
+    private ObservableList<Curso> cursosActivos;
 
     /**
      * Initializes the controller class.
@@ -73,26 +75,11 @@ public class FXMLAsignarCalificacionController implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         inscripcionDM = new InscripcionDM(new InscripcionDAO());
         cursoDM = new CursoDM(new CursoDAO());
+        cursosActivos = FXCollections.observableArrayList();
         inscripciones = FXCollections.observableArrayList();
-        configurarComboCursos();
+        cmbCurso.setItems(cursosActivos);
         configurarTabla();
         cargarCursos();
-    }
-
-    private void configurarComboCursos() {
-        cmbCurso.setConverter(new StringConverter<Curso>() {
-            @Override
-            public String toString(Curso curso) {
-                return (curso != null)
-                        ? curso.getClaveCurso() + " - " + curso.getNombreCurso()
-                        : "";
-            }
-
-            @Override
-            public Curso fromString(String texto) {
-                return null;
-            }
-        });
     }
 
     private void configurarTabla() {
@@ -103,24 +90,65 @@ public class FXMLAsignarCalificacionController implements Initializable {
         colCalificacion.setCellValueFactory(
                 new PropertyValueFactory<>(PROPIEDAD_CALIFICACION));
 
-        colCalificacion.setCellFactory(TextFieldTableCell.forTableColumn(
-                new DoubleStringConverter()));
-        colCalificacion.setOnEditCommit(
-                evento -> actualizarCalificacionEnFila(evento));
-
+        colCalificacion.setCellFactory(columna -> crearCeldaCalificacion());
         tblCalificaciones.setItems(inscripciones);
     }
 
-    private void actualizarCalificacionEnFila(
-            TableColumn.CellEditEvent<Inscripcion, Double> evento) {
-        Inscripcion inscripcion = evento.getRowValue();
-        inscripcion.setCalificacionFinal(evento.getNewValue());
+    private TableCell<Inscripcion, Double> crearCeldaCalificacion() {
+        return new TableCell<Inscripcion, Double>() {
+            private final TextField campoCalificacion = new TextField();
+
+            {
+                campoCalificacion.textProperty().addListener(
+                        (obs, anterior, nuevo) -> {
+                            Inscripcion inscripcion = (getTableRow() != null)
+                                    ? (Inscripcion) getTableRow().getItem()
+                                    : null;
+                            actualizarCalificacionEnFila(inscripcion, nuevo);
+                        });
+            }
+
+            @Override
+            public void updateItem(Double valor, boolean vacio) {
+                super.updateItem(valor, vacio);
+
+                if (vacio || getTableRow() == null || getTableRow().getItem() == null) {
+                    setGraphic(null);
+                } else {
+                    if (!campoCalificacion.isFocused()) {
+                        String texto = (valor == null || Double.isNaN(valor))
+                                ? CADENA_VACIA : String.valueOf(valor);
+                        campoCalificacion.setText(texto);
+                    }
+                    setGraphic(campoCalificacion);
+                }
+            }
+        };
+    }
+
+    private void actualizarCalificacionEnFila(Inscripcion inscripcion, String texto) {
+     
+        if (inscripcion == null) {
+            return;
+        }
+        
+        String valorLimpio = (texto != null) ? texto.trim() : CADENA_VACIA;
+        if (valorLimpio.isEmpty()) {
+            inscripcion.setCalificacionFinal(null);
+        } else {
+            try {
+                inscripcion.setCalificacionFinal(Double.valueOf(valorLimpio));
+            } catch (NumberFormatException ex) {
+                inscripcion.setCalificacionFinal(Double.NaN);
+            }
+        }
     }
 
     private void cargarCursos() {
         try {
             List<Curso> cursos = cursoDM.obtenerCursosActivos();
-            cmbCurso.setItems(FXCollections.observableArrayList(cursos));
+            cursosActivos.setAll(cursos);
+            btnGuardarCalificaciones.setDisable(cursosActivos.isEmpty());
         } catch (BaseDatosException excepcion) {
             LOGGER.log(Level.SEVERE,
                     ConstantesMensajesSistema.ERROR_CARGAR_CATALOGOS,
@@ -136,13 +164,15 @@ public class FXMLAsignarCalificacionController implements Initializable {
     private void manejarSeleccionCurso(ActionEvent evento) {
         Curso cursoSeleccionado = cmbCurso.getValue();
         inscripciones.clear();
+        btnGuardarCalificaciones.setDisable(true);
 
         if (cursoSeleccionado != null) {
             try {
                 List<Inscripcion> lista = inscripcionDM
                         .obtenerInscripcionesPorCurso(
                                 cursoSeleccionado.getIdCurso());
-                inscripciones.addAll(lista);
+                inscripciones.setAll(lista);
+                btnGuardarCalificaciones.setDisable(inscripciones.isEmpty());
             } catch (BaseDatosException excepcion) {
                 LOGGER.log(Level.SEVERE,
                         ConstantesMensajesSistema.ERROR_CARGAR_INSCRIPCIONES,
@@ -169,7 +199,7 @@ public class FXMLAsignarCalificacionController implements Initializable {
 
     private void guardarCalificacionesCapturadas() {
         boolean tieneErrores = false;
-        int totalGuardadas = 0;
+        int totalGuardadas = SIN_CALIFICACIONES;
 
         try {
             for (Inscripcion inscripcion : inscripciones) {
@@ -190,7 +220,7 @@ public class FXMLAsignarCalificacionController implements Initializable {
                 }
             }
 
-            if (!tieneErrores && totalGuardadas > 0) {
+            if (!tieneErrores && totalGuardadas > SIN_CALIFICACIONES) {
                 Utilidades.mostrarAlertaSimple(
                         ConstantesMensajesSistema.TITULO_CALIFICACIONES,
                         ConstantesMensajesSistema.CALIFICACIONES_GUARDADAS_EXITO,
@@ -222,5 +252,4 @@ public class FXMLAsignarCalificacionController implements Initializable {
         Stage escenario = (Stage) btnCancelar.getScene().getWindow();
         escenario.close();
     }
-    
 }
