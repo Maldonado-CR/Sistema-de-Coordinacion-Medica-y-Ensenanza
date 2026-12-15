@@ -62,7 +62,7 @@ public final class ConstantesMensajesSistema {
             + "campos obligatorios del curso.";
 
     public static final String CUPO_CURSO_INVALIDO = "El cupo máximo del curso debe "
-            + "ser un número entero mayor a cero.";
+            + "ser un número entero mayor a cero y menor a 51.";
     public static final String ERROR_CARGAR_GUARDIAS = "Error al cargar el listado "
             + "de guardias registradas, inténtelo más tarde.";
 
