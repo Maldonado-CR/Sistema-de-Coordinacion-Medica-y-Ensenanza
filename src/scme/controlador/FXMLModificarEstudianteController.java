@@ -83,6 +83,7 @@ public class FXMLModificarEstudianteController implements Initializable {
         estudiantesActivos = new ArrayList<>();
         menuSugerencias = new ContextMenu();
         cargarCatalogos();
+        cargarEstudiantesActivos();
         configurarAutoCompletadoMatricula();
         habilitarFormulario(false);
     }
