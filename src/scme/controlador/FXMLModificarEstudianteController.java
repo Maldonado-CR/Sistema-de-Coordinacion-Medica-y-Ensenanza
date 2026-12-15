@@ -5,6 +5,8 @@
 package scme.controlador;
 
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -12,9 +14,12 @@ import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Side;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import scme.dominio.EstudianteDM;
@@ -35,6 +40,11 @@ import scme.utilidades.Utilidades;
 public class FXMLModificarEstudianteController implements Initializable {
     
     private static final Logger LOGGER = Logger.getLogger(FXMLModificarEstudianteController.class.getName());
+    private static final int MAX_SUGERENCIAS = 8;
+    private static final double DESPLAZAMIENTO_MENU = 0.0;
+    private static final String SEPARADOR_SUGERENCIA = " - ";
+    private static final String ESPACIO = " ";
+    private static final String CADENA_VACIA = "";
 
     @FXML
     private TextField txtBuscarMatricula;
@@ -61,6 +71,8 @@ public class FXMLModificarEstudianteController implements Initializable {
     
     private EstudianteDM estudianteDM;
     private Estudiante estudianteActual;
+    private List<Estudiante> estudiantesActivos;
+    private ContextMenu menuSugerencias;
 
     /**
      * Initializes the controller class.
@@ -68,7 +80,11 @@ public class FXMLModificarEstudianteController implements Initializable {
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         estudianteDM = new EstudianteDM(new EstudianteDAO());
+        estudiantesActivos = new ArrayList<>();
+        menuSugerencias = new ContextMenu();
         cargarCatalogos();
+        cargarEstudiantesActivos();
+        configurarAutoCompletadoMatricula();
         habilitarFormulario(false);
     }
 
@@ -198,7 +214,79 @@ public class FXMLModificarEstudianteController implements Initializable {
         cmbEstatus.setDisable(!estaHabilitado);
         btnGuardarCambios.setDisable(!estaHabilitado);
     }
+    
+    private void cargarEstudiantesActivos() {
+        try {
+            estudiantesActivos = estudianteDM.obtenerEstudiantesActivos();
+        } catch (BaseDatosException ex) {
+            LOGGER.log(Level.SEVERE, ConstantesMensajesSistema.ERROR_CARGAR_CATALOGOS, ex);
+        }
+    }
+    
+    private void configurarAutoCompletadoMatricula() {
+        txtBuscarMatricula.textProperty().addListener(
+                (obs, anterior, nuevo) -> mostrarSugerencias(nuevo));
 
+        txtBuscarMatricula.focusedProperty().addListener(
+                (obs, teniaFoco, tieneFoco) -> {
+                    if (!tieneFoco) {
+                        menuSugerencias.hide();
+                    }
+                });
+    }
+
+    private void mostrarSugerencias(String textoIngresado) {
+        String filtro = (textoIngresado != null)
+                ? textoIngresado.trim().toLowerCase()
+                : CADENA_VACIA;
+
+        if (filtro.isEmpty() || !txtBuscarMatricula.isFocused()) {
+            menuSugerencias.hide();
+            return;
+        }
+
+        List<MenuItem> elementos = new ArrayList<>();
+        for (Estudiante estudiante : estudiantesActivos) {
+            String matricula = estudiante.getMatricula();
+            if (matricula != null
+                    && matricula.toLowerCase().startsWith(filtro)) {
+                elementos.add(crearElementoSugerencia(estudiante));
+                if (elementos.size() >= MAX_SUGERENCIAS) {
+                    break;
+                }
+            }
+        }
+
+        if (elementos.isEmpty()) {
+            menuSugerencias.hide();
+        } else {
+            menuSugerencias.getItems().setAll(elementos);
+            if (!menuSugerencias.isShowing()) {
+                menuSugerencias.show(txtBuscarMatricula, Side.BOTTOM,
+                        DESPLAZAMIENTO_MENU, DESPLAZAMIENTO_MENU);
+            }
+        }
+    }
+
+    private MenuItem crearElementoSugerencia(Estudiante estudiante) {
+        String etiqueta = estudiante.getMatricula()
+                + SEPARADOR_SUGERENCIA
+                + estudiante.getNombre()
+                + ESPACIO
+                + estudiante.getApellidoPaterno();
+        MenuItem opcion = new MenuItem(etiqueta);
+        opcion.setOnAction(evento -> seleccionarEstudianteSugerido(estudiante));
+        return opcion;
+    }
+
+    private void seleccionarEstudianteSugerido(Estudiante estudiante) {
+        menuSugerencias.hide();
+        txtBuscarMatricula.setText(estudiante.getMatricula());
+        estudianteActual = estudiante;
+        cargarDatosEstudianteEnVista(estudianteActual);
+        habilitarFormulario(true);
+    }
+    
     private void cerrarVentana() {
         Stage escenario = (Stage) btnCancelar.getScene().getWindow();
         escenario.close();

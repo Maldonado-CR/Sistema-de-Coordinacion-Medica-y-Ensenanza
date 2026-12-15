@@ -110,9 +110,9 @@ public class DocumentoGeneradoDAO implements IDocumentoGeneradoRepositorio {
         switch(tipoReporte) {
             case ASISTENCIAS:
                 return "SELECT e.matricula, CONCAT(u.nombre, ' ', u.apellidoPaterno) AS estudiante, "
-                        + "DATE_FORMAT(a.fechaHora, '%d/%m/%Y &H:&i') AS fecha, "
+                        + "DATE_FORMAT(a.fechaHora, '%d/%m/%Y %H:%i') AS fecha, "
                         + "a.tipoRegistro FROM asistencias a "
-                        + "INNER JOIN estudianes e ON a.idEstudiane = e.idEstudiante "
+                        + "INNER JOIN estudiantes e ON a.idEstudiante = e.idEstudiante "
                         + "INNER JOIN usuarios u ON e.idUsuario = u.idUsuario "
                         + "WHERE DATE(a.fechaHora) BETWEEN ? AND ? "
                         + "ORDER BY a.fechaHora DESC";
