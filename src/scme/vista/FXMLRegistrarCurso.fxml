@@ -4,6 +4,8 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -13,9 +15,9 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="440.0" prefWidth="580.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLRegistrarCursoController">
+<AnchorPane prefHeight="620.0" prefWidth="640.0" style="-fx-background-color: #F8FAFC;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="scme.controlador.FXMLRegistrarCursoController">
    <children>
-      <VBox spacing="20.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
+      <VBox spacing="16.0" style="-fx-background-color: #FFFFFF; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;" AnchorPane.bottomAnchor="25.0" AnchorPane.leftAnchor="25.0" AnchorPane.rightAnchor="25.0" AnchorPane.topAnchor="25.0">
          <padding>
             <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
          </padding>
@@ -25,56 +27,80 @@
                   <Label text="Registrar Nuevo Curso (SCME-CU10)" textFill="#0F172A">
                      <font><Font name="System Bold" size="20.0" /></font>
                   </Label>
-                  <Label text="Capture los datos de la actividad académica o taller clínico." textFill="#64748B">
+                  <Label text="Capture los datos y agregue los días y horarios en que se impartirá el curso." textFill="#64748B">
                      <font><Font size="13.0" /></font>
                   </Label>
                </children>
             </VBox>
-            <GridPane hgap="20.0" vgap="15.0">
+            <GridPane hgap="20.0" vgap="12.0">
                <columnConstraints>
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                </columnConstraints>
                <rowConstraints>
-                  <RowConstraints minHeight="10.0" prefHeight="65.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" prefHeight="65.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" prefHeight="65.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="60.0" vgrow="SOMETIMES" />
                </rowConstraints>
                <children>
                   <VBox spacing="5.0" GridPane.columnSpan="2">
                      <children>
                         <Label text="Nombre del Curso *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                        <TextField fx:id="txtNombreCurso" prefHeight="36.0" promptText="Ej. Soporte Vital Básico (BLS)" />
+                        <TextField fx:id="txtNombreCurso" prefHeight="35.0" promptText="Ej. Soporte Vital Básico (BLS)" />
                      </children>
                   </VBox>
                   <VBox spacing="5.0" GridPane.rowIndex="1">
                      <children>
                         <Label text="Periodo Escolar *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                        <TextField fx:id="txtPeriodo" prefHeight="36.0" promptText="Ej. Agosto 2026 - Enero 2027" />
+                        <ComboBox fx:id="cmbPeriodo" maxWidth="1.7976931348623157E308" prefHeight="35.0" promptText="Seleccione periodo" />
                      </children>
                   </VBox>
                   <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
                      <children>
-                        <Label text="Cupo Máximo *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                        <TextField fx:id="txtCupoMaximo" prefHeight="36.0" promptText="Ej. 30" />
-                     </children>
-                  </VBox>
-                  <VBox spacing="5.0" GridPane.rowIndex="2">
-                     <children>
-                        <Label text="Horario *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                        <TextField fx:id="txtHorario" prefHeight="36.0" promptText="Ej. Lun y Mié 10:00 - 12:00" />
-                     </children>
-                  </VBox>
-                  <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                     <children>
-                        <Label text="Estado Inicial *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                        <ComboBox fx:id="cmbEstado" maxWidth="1.7976931348623157E308" prefHeight="36.0" promptText="Seleccione estado" />
+                        <Label text="Cupo Máximo (1 - 50) *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                        <TextField fx:id="txtCupoMaximo" prefHeight="35.0" promptText="Ej. 30" />
                      </children>
                   </VBox>
                </children>
             </GridPane>
+            <VBox spacing="8.0" style="-fx-background-color: #F8FAFC; -fx-padding: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8;">
+               <children>
+                  <Label text="Bloques de Horario del Curso *" textFill="#334155">
+                     <font><Font name="System Bold" size="12.0" /></font>
+                  </Label>
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
+                     <children>
+                        <ComboBox fx:id="cmbDiaSemana" prefHeight="34.0" prefWidth="125.0" promptText="Día" />
+                        <ComboBox fx:id="cmbHoraInicio" prefHeight="34.0" prefWidth="115.0" promptText="Inicio" />
+                        <ComboBox fx:id="cmbHoraFin" prefHeight="34.0" prefWidth="115.0" promptText="Fin" />
+                        <Button mnemonicParsing="false" onAction="#handleBotonAgregarHorario" prefHeight="34.0" prefWidth="105.0" style="-fx-background-color: #0F172A; -fx-background-radius: 6; -fx-cursor: hand;" text="+ Agregar" textFill="WHITE">
+                           <font><Font name="System Bold" size="12.0" /></font>
+                        </Button>
+                     </children>
+                  </HBox>
+                  <TableView fx:id="tblHorariosCurso" prefHeight="120.0">
+                     <columns>
+                        <TableColumn fx:id="colDia" prefWidth="160.0" text="Día" />
+                        <TableColumn fx:id="colHoraInicio" prefWidth="160.0" text="Hora Inicio" />
+                        <TableColumn fx:id="colHoraFin" prefWidth="160.0" text="Hora Fin" />
+                     </columns>
+                  </TableView>
+                  <HBox alignment="CENTER_RIGHT">
+                     <children>
+                        <Button mnemonicParsing="false" onAction="#handleBotonQuitarHorario" prefHeight="28.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 5; -fx-background-radius: 5; -fx-cursor: hand;" text="Quitar seleccionado" textFill="#475569">
+                           <font><Font size="11.0" /></font>
+                        </Button>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+            <VBox spacing="5.0">
+               <children>
+                  <Label text="Estado Inicial *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                  <ComboBox fx:id="cmbEstado" maxWidth="1.7976931348623157E308" prefHeight="35.0" promptText="Seleccione estado" />
+               </children>
+            </VBox>
             <HBox alignment="CENTER_RIGHT" spacing="12.0">
-               <VBox.margin><Insets top="10.0" /></VBox.margin>
+               <VBox.margin><Insets top="4.0" /></VBox.margin>
                <children>
                   <Button mnemonicParsing="false" onAction="#handleBotonCancelar" prefHeight="38.0" prefWidth="110.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-cursor: hand;" text="Cancelar" textFill="#334155">
                      <font><Font name="System Bold" size="13.0" /></font>

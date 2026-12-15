@@ -23,4 +23,7 @@ public interface IHorarioRepositorio {
      * Obtiene las guardias clínicas programadas a un estudiante aplicando filtro de estado.
      */
     public List<Guardia> obtenerGuardiasPorEstudiante(int idEstudiante, String filtroEstado)throws BaseDatosException;
+    
+    public int obtenerIdEstudiantePorUsuario(int idUsuario) throws BaseDatosException;
+
 }

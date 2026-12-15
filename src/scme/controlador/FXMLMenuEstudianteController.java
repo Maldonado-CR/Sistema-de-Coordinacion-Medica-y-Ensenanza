@@ -55,8 +55,23 @@ public class FXMLMenuEstudianteController implements Initializable {
 
     @FXML
     private void handleBotonConsultarHorario(ActionEvent evento) {
-        abrirVentanaModulo("/scme/vista/FXMLConsultarHorario.fxml",
-                "Consultar Horario y Guardias (SCME-CU15)");
+        try {
+            FXMLLoader cargador = new FXMLLoader(
+                    getClass().getResource("/scme/vista/FXMLConsultarHorario.fxml"));
+            Parent raiz = cargador.load();
+            FXMLConsultarHorarioController controlador = cargador.getController();
+            controlador.inicializarUsuario(usuarioSesion);
+
+            Stage escenarioModulo = new Stage();
+            escenarioModulo.initModality(Modality.APPLICATION_MODAL);
+            escenarioModulo.setTitle("Consultar Horario y Guardias (SCME-CU15)");
+            escenarioModulo.setScene(new Scene(raiz));
+            escenarioModulo.showAndWait();
+        } catch (IOException excepcion) {
+            LOGGER.log(Level.SEVERE, "Error al abrir Consultar Horario.", excepcion);
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al abrir módulo",
+                    "No se pudo cargar la vista de consulta de horarios.");
+        }
     }
 
     @FXML

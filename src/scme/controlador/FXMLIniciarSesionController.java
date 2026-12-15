@@ -155,21 +155,29 @@ public class FXMLIniciarSesionController implements Initializable {
             }
 
             cambiarPantalla(rutaVista, tituloVentana,
-                    ConstantesMensajesSistema.ERROR_ABRIR_PANTALLA_PRINCIPAL);
+                    ConstantesMensajesSistema.ERROR_ABRIR_PANTALLA_PRINCIPAL, usuario);
         }
     }
 
     @FXML
     private void handleOlvideContrasena(ActionEvent evento) {
         cambiarPantalla(RUTA_RECUPERAR_CONTRASENA, TITULO_RECUPERAR_CONTRASENA,
-                ConstantesMensajesSistema.ERROR_ABRIR_RECUPERACION);
+                ConstantesMensajesSistema.ERROR_ABRIR_RECUPERACION, null);
     }
 
-    private void cambiarPantalla(String rutaVista, String tituloVentana, String mensajeError) {
+    private void cambiarPantalla(String rutaVista, String tituloVentana,
+            String mensajeError, Usuario usuario) {
         try {
             Stage escenario = (Stage) txtUsuario.getScene().getWindow();
             FXMLLoader cargador = new FXMLLoader(SCME.class.getResource(rutaVista));
             Parent vista = cargador.load();
+
+            if (usuario != null) {
+                Object controlador = cargador.getController();
+                if (controlador instanceof FXMLMenuEstudianteController) {
+                    ((FXMLMenuEstudianteController) controlador).inicializarUsuario(usuario);
+                }
+            }
 
             Scene escena = new Scene(vista);
             escenario.setScene(escena);

@@ -46,6 +46,14 @@ public class HorarioDM {
         }
         return guardias;
     }
+    
+    public int obtenerIdEstudiantePorUsuario(int idUsuario) throws BaseDatosException {
+        int idEstudiante = ID_INVALIDO;
+        if (idUsuario > ID_INVALIDO) {
+            idEstudiante = contrato.obtenerIdEstudiantePorUsuario(idUsuario);
+        }
+        return idEstudiante;
+    }
 
     public int calcularTotalHorasGuardias(List<Guardia> guardias) {
         int totalHoras = SIN_HORAS;

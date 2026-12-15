@@ -4,12 +4,15 @@
  */
 package scme.dominio.pojo;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  *
  * @author cinth
  */
 public class Curso {
-    
+ 
     private int idCurso;
     private String claveCurso;
     private String nombreCurso;
@@ -21,18 +24,6 @@ public class Curso {
     private Integer idPersonalTutor;
 
     public Curso() {
-    }
-
-    public Curso(int idCurso, String claveCurso, String nombreCurso, String descripcion, String horario, String periodo, int cupoMaximo, String estatus, Integer idPersonalTutor) {
-        this.idCurso = idCurso;
-        this.claveCurso = claveCurso;
-        this.nombreCurso = nombreCurso;
-        this.descripcion = descripcion;
-        this.horario = horario;
-        this.periodo = periodo;
-        this.cupoMaximo = cupoMaximo;
-        this.estatus = estatus;
-        this.idPersonalTutor = idPersonalTutor;
     }
 
     public int getIdCurso() {
@@ -107,5 +98,14 @@ public class Curso {
         this.idPersonalTutor = idPersonalTutor;
     }
     
+    private List<HorarioCurso> horarios = new ArrayList<HorarioCurso>();
+
+    public List<HorarioCurso> getHorarios() {
+        return horarios;
+    }
+
+    public void setHorarios(List<HorarioCurso> horarios) {
+        this.horarios = (horarios != null) ? horarios : new ArrayList<HorarioCurso>();
+    }
     
 }
